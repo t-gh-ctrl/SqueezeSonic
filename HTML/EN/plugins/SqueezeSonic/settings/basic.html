@@ -39,5 +39,7 @@
                         	<option [% prefs.auth == "password" ? "selected" : "" %] value="password" >password</option>
                         </select>
 		[% END %]
+		[% WRAPPER settingGroup title="PLUGIN_SQUEEZESONIC_ALBUMS_BY_ARTIST" desc="Show this menu" %]<input type="checkbox" name="albumsByArtist" id="albumsByArtist" value="1" [% prefs.albumsByArtist ? "checked" : "" %] />[% END %]
+		[% WRAPPER settingGroup title="PLUGIN_SQUEEZESONIC_ALBUMS_BY_NAME" desc="Show this menu" %]<input type="checkbox" name="albumsByName" id="albumsByName" value="1" [% prefs.albumsByName ? "checked" : "" %] />[% END %]
 	[% END %]
 [% PROCESS settings/footer.html %]

@@ -96,7 +96,21 @@ sub handleFeed {
 						passthrough => [{
                                 			        mode => 'newest',
                         			}]
-				},{
+				}, ($prefs->get('albumsByArtist') ? {
+						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_ALBUMS_BY_ARTIST'),
+						url  => \&allAlbumsList,
+						image => 'html/images/albums.png',
+						passthrough => [{
+							mode => 'alphabeticalByArtist',
+						}]
+				} : ()), ($prefs->get('albumsByName') ? {
+						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_ALBUMS_BY_NAME'),
+						url  => \&allAlbumsList,
+						image => 'html/images/albums.png',
+						passthrough => [{
+							mode => 'alphabeticalByName',
+						}]
+				} : ()), {
 						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_GENRES'),
 						url  => \&genresList,
 						image => 'html/images/genres.png',
@@ -377,6 +391,39 @@ sub albumList {
 			items => $albums
 		});
 	}, 'getAlbumList2',$id,$prefs->get('tlists'),$pa);
+}
+
+sub allAlbumsList {
+	my ($client, $cb, $params, $args) = @_;
+
+	_fetchAllAlbums($cb, $args->{mode}, 0, []);
+}
+
+# getAlbumList2 returns at most 500 albums, so page until a short page
+sub _fetchAllAlbums {
+	my ($cb, $mode, $offset, $albums) = @_;
+	my $size = 500;
+
+	Plugins::SqueezeSonic::API->get(sub {
+		my $albumList = shift;
+		my $page = $albumList->{'subsonic-response'}->{albumList2}->{album} || [];
+
+		foreach my $album ( @$page ) {
+			$album->{image} = _getImage($album->{coverArt});
+			my $item = _formatAlbum($album);
+			# also show the artist where only line1/line2 are displayed
+			$item->{line2} = $album->{artist};
+			push @$albums, $item;
+		}
+
+		if (@$page == $size) {
+			_fetchAllAlbums($cb, $mode, $offset + $size, $albums);
+		} else {
+			$cb->({
+				items => $albums
+			});
+		}
+	}, 'getAlbumList2', "$mode$offset", $prefs->get('tlists'), "type=$mode&size=$size&offset=$offset");
 }
 
 sub _formatAlbum {
