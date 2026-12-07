@@ -411,7 +411,13 @@ sub album {
                                 push @$tracks, _formatTrack(_cacheTrack($track));
                         }
                         $cb->({
-                                items => $tracks
+                                items => $tracks,
+				# makes LMS show the album header, with its favorite state
+				albumData => [{
+					type  => 'text',
+					label => 'ALBUM',
+					name  => $album->{'subsonic-response'}->{album}->{name},
+				}],
                         });
         }, 'getAlbum',$args->{album_id},$prefs->get('tmusic'),"id=" . $args->{album_id});
 }
