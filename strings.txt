@@ -119,3 +119,19 @@ PLUGIN_SQUEEZESONIC_PREFS_AUTH_TYPE
 PLUGIN_SQUEEZESONIC_PREFS_MERGE_LIBRARIES
 	EN	Merge libraries
 	FR	Fusionner les bibliothèques
+
+PLUGIN_SQUEEZESONIC_STAR
+	EN	Add to server favorites
+	FR	Ajouter aux favoris du serveur
+
+PLUGIN_SQUEEZESONIC_UNSTAR
+	EN	Remove from server favorites
+	FR	Retirer des favoris du serveur
+
+PLUGIN_SQUEEZESONIC_FAILED
+	EN	The server could not do this
+	FR	Le serveur n'a pas pu le faire
+
+PLUGIN_SQUEEZESONIC_TRACKS
+	EN	Number of tracks
+	FR	Nombre de pistes
