@@ -166,7 +166,9 @@ sub _starItem {
 				});
 			}
 
-			$item->{image} = $page->{image};	# cover of the updated page
+			# The updated page is this item opened: give it what the header needs,
+			# the cover and the (LMS) favorite heart
+			$item->{$_} = $page->{$_} for qw(image favorites_url favorites_title favorites_icon);
 			$done->({
 				# send the request again if this is selected again later
 				forceRefresh => 1,
