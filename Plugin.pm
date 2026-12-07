@@ -17,6 +17,7 @@ use Slim::Utils::Prefs;
 use Plugins::SqueezeSonic::API;
 use Plugins::SqueezeSonic::HTTP;
 use Plugins::SqueezeSonic::HTTPS;
+use Plugins::SqueezeSonic::AlbumHandler;
 
 my $prefs = preferences('plugin.squeezesonic');
 
@@ -40,6 +41,10 @@ sub initPlugin {
 
 	Slim::Player::ProtocolHandlers->registerHandler(
 		sonics => 'Plugins::SqueezeSonic::HTTPS'
+	);
+
+	Slim::Player::ProtocolHandlers->registerHandler(
+		sonicalbum => 'Plugins::SqueezeSonic::AlbumHandler'
 	);
 	
 	Slim::Menu::TrackInfo->registerInfoProvider( squeezesonic => (
@@ -512,6 +517,7 @@ sub _formatAlbum {
 			line1 => $album->{name},
 			type  => 'playlist',
 			url   => \&album,
+			favorites_url => 'sonicalbum://' . $album->{id},
 			passthrough => [{
               			album_id => $album->{id},
                 		}],
