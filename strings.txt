@@ -72,6 +72,14 @@ PLUGIN_SQUEEZESONIC_RECENTLY_ADDED
 	EN	Recent Albums
 	FR	Albums récents
 
+PLUGIN_SQUEEZESONIC_ALBUMS_BY_ARTIST
+	EN	Albums (by Artist)
+	FR	Albums (par Artiste)
+
+PLUGIN_SQUEEZESONIC_ALBUMS_BY_NAME
+	EN	Albums (by Name)
+	FR	Albums (par Nom)
+
 PLUGIN_SQUEEZESONIC_GENRES
 	EN	Genres
 	FR	Genres
@@ -107,3 +115,7 @@ PLUGIN_SQUEEZESONIC_REFRESH
 PLUGIN_SQUEEZESONIC_PREFS_AUTH_TYPE
 	EN	Authentication Type
 	FR	Type d'authentification
+
+PLUGIN_SQUEEZESONIC_PREFS_MERGE_LIBRARIES
+	EN	Merge libraries
+	FR	Fusionner les bibliothèques

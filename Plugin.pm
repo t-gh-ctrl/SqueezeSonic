@@ -74,37 +74,7 @@ sub handleFeed {
 			my $status = $ping->{'subsonic-response'}->{status};
 			my $version = $ping->{'subsonic-response'}->{version};
 			if ($status eq 'ok' && version->parse($version) >= version->parse('1.11.0')) {
-				push @$items, {
-						name  => cstring($client, 'SEARCH'),
-						image => 'html/images/search.png',
-						type => 'search',
-						url => \&search,
-						passthrough => [{
-							search => lc($params->{search}),
-						}]
-				},{
-						name => cstring($client, 'PLUGIN_SQUEEZESONIC_RANDOM'),
-						url  => \&albumList,
-						image => 'plugins/SqueezeSonic/html/images/random.png',
-						passthrough => [{
-                                		        mode => 'random',
-                        			}]
-				},{
-						name => cstring($client, 'PLUGIN_SQUEEZESONIC_RECENTLY_ADDED'),
-						url  => \&albumList,
-						image => 'html/images/newmusic.png',
-						passthrough => [{
-                                			        mode => 'newest',
-                        			}]
-				},{
-						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_GENRES'),
-						url  => \&genresList,
-						image => 'html/images/genres.png',
-				},{		
-						name => cstring($client, 'PLUGIN_SQUEEZESONIC_INDEX'),
-						url  => \&artistsList,
-						image => 'html/images/artists.png',
-				},{
+				my @common = ({
 						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_PLAYLISTS'),
 						url  => \&playlistsList,
 						image => 'html/images/playlists.png',
@@ -116,7 +86,31 @@ sub handleFeed {
 						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_REFRESH'),
 						url  => \&cleanup,
 						image => 'plugins/SqueezeSonic/html/images/refresh.png',
-				};
+				});
+
+				# merged is the default, also when the setting was never saved
+				if ($prefs->get('mergeLibraries') // 1) {
+					push @$items, _browseItems($client, $params), @common;
+				} else {
+					Plugins::SqueezeSonic::API->get(sub {
+						my $folders = shift;
+
+						foreach my $folder ( @{$folders->{'subsonic-response'}->{musicFolders}->{musicFolder}} ) {
+							push @$items, {
+								name  => $folder->{name},
+								image => 'html/images/musicfolder.png',
+								url   => \&library,
+								passthrough => [{
+									folder => $folder->{id},
+								}],
+							};
+						}
+						$cb->({
+							items => [ @$items, @common ]
+						});
+					}, 'getMusicFolders', 'All', $prefs->get('tlists'), '');
+					return;
+				}
 			} elsif ($status eq 'ok' && version->parse($version) < version->parse('1.11.0')) {
 				push @$items, {
 						name => cstring($client, 'PLUGIN_SQUEEZESONIC_MINIMUM_VERSION') . " " . $version,
@@ -143,6 +137,82 @@ sub handleFeed {
 
 	}
 
+}
+
+sub _browseItems {
+	my ($client, $params, $folder) = @_;
+
+	return ({
+						name  => cstring($client, 'SEARCH'),
+						image => 'html/images/search.png',
+						type => 'search',
+						url => \&search,
+						passthrough => [{
+							search => lc($params->{search}),
+							folder => $folder,
+						}]
+				},{
+						name => cstring($client, 'PLUGIN_SQUEEZESONIC_RANDOM'),
+						url  => \&albumList,
+						image => 'plugins/SqueezeSonic/html/images/random.png',
+						passthrough => [{
+                                		        mode => 'random',
+							folder => $folder,
+                        			}]
+				},{
+						name => cstring($client, 'PLUGIN_SQUEEZESONIC_RECENTLY_ADDED'),
+						url  => \&albumList,
+						image => 'html/images/newmusic.png',
+						passthrough => [{
+                                			        mode => 'newest',
+							folder => $folder,
+                        			}]
+				}, ($prefs->get('albumsByArtist') ? {
+						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_ALBUMS_BY_ARTIST'),
+						url  => \&allAlbumsList,
+						image => 'html/images/albums.png',
+						passthrough => [{
+							mode => 'alphabeticalByArtist',
+							folder => $folder,
+						}]
+				} : ()), ($prefs->get('albumsByName') ? {
+						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_ALBUMS_BY_NAME'),
+						url  => \&allAlbumsList,
+						image => 'html/images/albums.png',
+						passthrough => [{
+							mode => 'alphabeticalByName',
+							folder => $folder,
+						}]
+				} : ()), {
+						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_GENRES'),
+						url  => \&genresList,
+						image => 'html/images/genres.png',
+						passthrough => [{ folder => $folder }],
+				},{		
+						name => cstring($client, 'PLUGIN_SQUEEZESONIC_INDEX'),
+						url  => \&artistsList,
+						image => 'html/images/artists.png',
+						passthrough => [{ folder => $folder }],
+				});
+}
+
+sub library {
+	my ($client, $cb, $params, $args) = @_;
+
+	$cb->({
+		items => [ _browseItems($client, $params, $args->{folder}) ]
+	});
+}
+
+# query parameter and cache key suffix for a library; both empty when merged
+sub _folderParam {
+	my ($folder) = @_;
+	return defined $folder ? "&musicFolderId=" . uri_escape_utf8($folder) : '';
+}
+
+sub _folderKey {
+	my ($folder) = @_;
+	return defined $folder ? ":$folder" : '';
 }
 
 sub songPlus {
@@ -195,7 +265,7 @@ sub search {
 	$params->{search} ||= $args->{q};
 	my $search = uri_escape_utf8(lc($params->{search}));
 
-        my $query = "search3?query=$search&artistCount=" . $prefs->get('slists') . "&albumCount=" . $prefs->get('slists') . "&songCount=" . $prefs->get('slists');
+        my $query = "search3?query=$search&artistCount=" . $prefs->get('slists') . "&albumCount=" . $prefs->get('slists') . "&songCount=" . $prefs->get('slists') . _folderParam($args->{folder});
 
 	Plugins::SqueezeSonic::API->submitQuery(sub {
 		my $results = shift;
@@ -213,7 +283,7 @@ sub search {
 		my $artists = [];
 		for my $artist ( @{$results->{'subsonic-response'}->{searchResult3}->{artist}} ) {
 			$artist->{image} = _getImage($artist->{coverArt});
-                        push @$artists, _formatArtist($artist);
+                        push @$artists, _formatArtist($artist, $args->{folder});
 		}
 
 		my $tracks = [];
@@ -365,6 +435,9 @@ sub albumList {
 		$img = 'plugins/SqueezeSonic/html/images/random.png' if ($args->{mode} eq "random");
 	} 
 
+	$id .= _folderKey($args->{folder});
+	$pa .= _folderParam($args->{folder});
+
 	Plugins::SqueezeSonic::API->get(sub {
        		my $albumList = shift;
 		my $albums = [];
@@ -377,6 +450,57 @@ sub albumList {
 			items => $albums
 		});
 	}, 'getAlbumList2',$id,$prefs->get('tlists'),$pa);
+}
+
+sub allAlbumsList {
+	my ($client, $cb, $params, $args) = @_;
+
+	_fetchAllAlbums($args->{mode}, $args->{folder}, sub {
+		my $albums = [];
+
+		foreach my $album ( @{ shift() } ) {
+			$album->{image} = _getImage($album->{coverArt});
+			my $item = _formatAlbum($album);
+			# also show the artist where only line1/line2 are displayed
+			$item->{line2} = $album->{artist};
+			push @$albums, $item;
+		}
+		$cb->({
+			items => $albums
+		});
+	});
+}
+
+# getAlbumList2 returns at most 500 albums, so page until a short page
+sub _fetchAllAlbums {
+	my ($mode, $folder, $done, $offset, $albums) = @_;
+	$offset ||= 0;
+	$albums ||= [];
+	my $size = 500;
+
+	Plugins::SqueezeSonic::API->get(sub {
+		my $albumList = shift;
+		my $page = $albumList->{'subsonic-response'}->{albumList2}->{album} || [];
+		push @$albums, @$page;
+
+		if (@$page == $size) {
+			_fetchAllAlbums($mode, $folder, $done, $offset + $size, $albums);
+		} else {
+			$done->($albums);
+		}
+	}, 'getAlbumList2', "$mode$offset" . _folderKey($folder), $prefs->get('tlists'), "type=$mode&size=$size&offset=$offset" . _folderParam($folder));
+}
+
+# for requests that cannot take musicFolderId: hands over a test of whether an album is in the library
+sub _libraryFilter {
+	my ($folder, $done) = @_;
+
+	return $done->(sub { 1 }) unless defined $folder;
+
+	_fetchAllAlbums('alphabeticalByName', $folder, sub {
+		my %ids = map { $_->{id} => 1 } @{ shift() };
+		$done->(sub { $ids{ $_[0] } });
+	});
 }
 
 sub _formatAlbum {
@@ -470,7 +594,7 @@ sub artistsList {
 		foreach my $letter ( @{$artistList->{'subsonic-response'}->{artists}->{index}} ) {
 			foreach my $artist ( @{$letter->{artist}} ) {
 				$artist->{image} = _getImage($artist->{coverArt});
-				push @$alphabet, _formatArtist($artist);
+				push @$alphabet, _formatArtist($artist, $args->{folder});
 			}
 			push @$artists, {
                         	name  => $letter->{name},
@@ -481,7 +605,7 @@ sub artistsList {
 		$cb->({
 			items => $artists
 		});
-	}, 'getArtists','All',$prefs->get('tlists'));
+	}, 'getArtists','All' . _folderKey($args->{folder}),$prefs->get('tlists'), _folderParam($args->{folder}));
 }
 
 sub genresList {
@@ -497,6 +621,7 @@ sub genresList {
 				url => \&genre,
 				passthrough => [{
 					genre => $genre->{value},
+					folder => $args->{folder},
                         	}],
 			}
 		}
@@ -516,6 +641,7 @@ sub genre {
                 passthrough => [{
                 	mode => 'byGenre',
 			genre => $args->{genre},
+			folder => $args->{folder},
                 }]
 	},{
                 name => cstring($client, 'PLUGIN_SQUEEZESONIC_STARTRADIO'),
@@ -523,6 +649,7 @@ sub genre {
                	image => 'html/images/playlists.png',
                 passthrough => [{
                 	genre => $args->{genre},
+                	folder => $args->{folder},
                 }]
         }];
         $cb->( {
@@ -542,7 +669,7 @@ sub startRadioGenre {
                         push @$tracks, $track->{play};
                 }
 		$client->execute( ["playlist", "playtracks", "listref", $tracks] );
-        },'getSongsByGenre',$args->{genre},$prefs->get('tmusic'),"genre=" . $args->{genre} . "&count=" . $prefs->get('slists'));
+        },'getSongsByGenre',$args->{genre} . _folderKey($args->{folder}),$prefs->get('tmusic'),"genre=" . $args->{genre} . "&count=" . $prefs->get('slists') . _folderParam($args->{folder}));
 }
 
 sub artist {
@@ -557,6 +684,7 @@ sub artist {
 			image => 'html/images/albums.png',
 			passthrough => [{
 				artistId => $args->{artistId}, 
+				folder => $args->{folder},
 			}]
 		},{
 			name => cstring($client, 'PLUGIN_SQUEEZESONIC_STARTRADIO'),
@@ -564,6 +692,7 @@ sub artist {
 			image => 'html/images/playlists.png',
 			passthrough => [{
                                 artistId => $args->{artistId},
+                                folder => $args->{folder},
                         }]
 		}];
 
@@ -580,6 +709,7 @@ sub artist {
 				url => \&artistBio,
 				passthrough => [{
                                 	artistId => $args->{artistId},
+                                	folder => $args->{folder},
                         	}]
 			}
 		}
@@ -590,7 +720,7 @@ sub artist {
 }
 
 sub _formatArtist {
-        my ($artist) = @_;
+        my ($artist, $folder) = @_;
 
         my $formated = {
                 name  => $artist->{name},
@@ -598,6 +728,7 @@ sub _formatArtist {
                 	url   => \&artist,
                 	passthrough => [{
                         	artistId  => $artist->{id},
+				folder    => $folder,
                 	}],
         };
 	return $formated;
@@ -612,11 +743,16 @@ sub startRadioArtist {
                 my $radio = shift;
                 my $tracks =[];
 
-                foreach my $track ( @{$radio->{'subsonic-response'}->{similarSongs2}->{song}} ) {
-                        $track = _cacheTrack($track);
-                        push @$tracks, $track->{play};
-                }
-		$client->execute( ["playlist", "playtracks", "listref", $tracks] );
+		_libraryFilter($args->{folder}, sub {
+			my $inLibrary = shift;
+
+			foreach my $track ( @{$radio->{'subsonic-response'}->{similarSongs2}->{song}} ) {
+				next unless $inLibrary->($track->{albumId});
+				$track = _cacheTrack($track);
+				push @$tracks, $track->{play};
+			}
+			$client->execute( ["playlist", "playtracks", "listref", $tracks] );
+		});
         },'getSimilarSongs2',$args->{artistId},$prefs->get('tmusic'),"id=" . $args->{artistId} . "&count=" . $prefs->get('slists'));
 }
 
@@ -639,7 +775,7 @@ sub artistBio {
 
 		foreach my $similar ( @{$artistInfo2->{'subsonic-response'}->{artistInfo2}->{similarArtist}} ){
 			$similar->{image} = _getImage($similar->{coverArt});
-			push @$items, _formatArtist($similar);
+			push @$items, _formatArtist($similar, $args->{folder});
 		}
 		$cb->({
                         items => $items
@@ -656,13 +792,18 @@ sub artistAlbums {
 		my $list = shift;
 		my $albums =[];
 
-                foreach my $album ( @{$list->{'subsonic-response'}->{artist}->{album}} ) {
-                        $album->{image}=_getImage($album->{coverArt});
-                        push @$albums, _formatAlbum($album);
-                }
-                $cb->({
-                        items => $albums
-                });
+		_libraryFilter($args->{folder}, sub {
+			my $inLibrary = shift;
+
+			foreach my $album ( @{$list->{'subsonic-response'}->{artist}->{album}} ) {
+				next unless $inLibrary->($album->{id});
+				$album->{image}=_getImage($album->{coverArt});
+				push @$albums, _formatAlbum($album);
+			}
+			$cb->({
+				items => $albums
+			});
+		});
 	},'getArtist',$args->{artistId},$prefs->get('tmusic'),"id=" . $args->{artistId});               
 }
 
