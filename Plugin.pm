@@ -19,6 +19,7 @@ use Plugins::SqueezeSonic::HTTP;
 use Plugins::SqueezeSonic::HTTPS;
 use Plugins::SqueezeSonic::Scrobble;
 use Plugins::SqueezeSonic::AlbumHandler;
+use Plugins::SqueezeSonic::InfoMenu;
 
 my $prefs = preferences('plugin.squeezesonic');
 
@@ -48,6 +49,8 @@ sub initPlugin {
 		sonicalbum => 'Plugins::SqueezeSonic::AlbumHandler'
 	);
 	
+	Plugins::SqueezeSonic::InfoMenu::init();
+
 	Slim::Menu::TrackInfo->registerInfoProvider( squeezesonic => (
 		func  => \&songPlus,
 	) );
@@ -268,6 +271,15 @@ sub songPlus {
                         }]
         };
 	
+	# add to / remove from the server's favorites, for our own tracks
+	if (my ($key) = $url =~ m{^sonics?://(.+)$}) {
+		unshift @$items, Plugins::SqueezeSonic::InfoMenu::favoriteItem($client, $key),
+			$remoteMeta->{albumId} ? (
+				Plugins::SqueezeSonic::InfoMenu::favoriteAlbumItem($client, $remoteMeta->{albumId}),
+				_albumLink($client, $remoteMeta),
+			) : ();
+	}
+
         my $info = [{
                         name  => cstring($client, 'PLUGIN_SQUEEZESONIC_PLUS'),
                         items => $items
@@ -287,6 +299,23 @@ sub globalSearch {
 		url  => \&search,
 		passthrough => [{ q => $tags->{search} }],
 	};
+}
+
+# "Album: name" in the track menu, opening the album of the song
+sub _albumLink {
+	my ($client, $meta) = @_;
+
+	my $item = _formatAlbum({ id => $meta->{albumId}, name => $meta->{album}, artist => $meta->{artist} });
+	delete @$item{qw(image line1 type itemActions)};
+	$item->{favorites_title} = $item->{name};
+	$item->{name} = cstring($client, 'ALBUM') . ": $meta->{album}";
+	$item->{url} = sub {
+		# only now: an image on the line itself would put placeholders on all the others
+		$item->{image} = $meta->{cover};
+		album(@_);
+	};
+
+	return $item;
 }
 
 sub search {
@@ -554,6 +583,15 @@ sub _formatAlbum {
 			type  => 'playlist',
 			url   => \&album,
 			favorites_url => 'sonicalbum://' . $album->{id},
+			# for the "M" icon in the header of the album page
+			hasMetadata => 'album',
+			album       => $album->{name},
+			albumInfo   => _infoAction('album', $album->{id}),
+			itemActions => {
+				%{ _infoAction('album', $album->{id}) },
+				# LMS only shows the "M" icon on rows which have their own play links
+				map { $_ => { command => [ 'playlist', $_, 'sonicalbum://' . $album->{id} ] } } qw(play add insert),
+			},
 			passthrough => [{
               			album_id => $album->{id},
                 		}],
@@ -639,6 +677,10 @@ sub album {
                         }
                         $cb->({
                                 items => $tracks,
+				# the same again for when this is the page itself, as reached through an "Album:" link
+				hasMetadata => 'album',
+				album       => $album->{'subsonic-response'}->{album}->{name},
+				albumInfo   => _infoAction('album', $args->{album_id}),
 				# makes LMS show the album header, with its favorite state
 				albumData => [{
 					type  => 'text',
@@ -666,7 +708,20 @@ sub _formatTrack {
 		$formated->{favorites_title} = $formated->{name};
 		$formated->{$_} = "$track->{track}. $formated->{$_}" for qw(name line1);
 	}
+	$formated->{itemActions} = _infoAction('song', $track->{id}) if $track->{type} ne 'podcast';
 	return $formated;
+}
+
+# what the "More" (M) icon opens
+sub _infoAction {
+	my ($type, $id) = @_;
+
+	return {
+		info => {
+			command     => ['sonic_info', 'items'],
+			fixedParams => { type => $type, id => $id },
+		},
+	};
 }
 
 sub _cacheTrack {
