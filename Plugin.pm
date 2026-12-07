@@ -18,6 +18,7 @@ use Plugins::SqueezeSonic::API;
 use Plugins::SqueezeSonic::HTTP;
 use Plugins::SqueezeSonic::HTTPS;
 use Plugins::SqueezeSonic::AlbumHandler;
+use Plugins::SqueezeSonic::InfoMenu;
 
 my $prefs = preferences('plugin.squeezesonic');
 
@@ -47,6 +48,8 @@ sub initPlugin {
 		sonicalbum => 'Plugins::SqueezeSonic::AlbumHandler'
 	);
 	
+	Plugins::SqueezeSonic::InfoMenu::init();
+
 	Slim::Menu::TrackInfo->registerInfoProvider( squeezesonic => (
 		func  => \&songPlus,
 	) );
@@ -394,6 +397,15 @@ sub _formatAlbum {
 			type  => 'playlist',
 			url   => \&album,
 			favorites_url => 'sonicalbum://' . $album->{id},
+			# for the "M" icon in the header of the album page
+			hasMetadata => 'album',
+			album       => $album->{name},
+			albumInfo   => _infoAction('album', $album->{id}),
+			itemActions => {
+				%{ _infoAction('album', $album->{id}) },
+				# LMS only shows the "M" icon on rows which have their own play links
+				map { $_ => { command => [ 'playlist', $_, 'sonicalbum://' . $album->{id} ] } } qw(play add insert),
+			},
 			passthrough => [{
               			album_id => $album->{id},
                 		}],
@@ -412,6 +424,10 @@ sub album {
                         }
                         $cb->({
                                 items => $tracks,
+				# the same again for when this is the page itself, as reached through an "Album:" link
+				hasMetadata => 'album',
+				album       => $album->{'subsonic-response'}->{album}->{name},
+				albumInfo   => _infoAction('album', $args->{album_id}),
 				# makes LMS show the album header, with its favorite state
 				albumData => [{
 					type  => 'text',
@@ -434,7 +450,20 @@ sub _formatTrack {
                 	on_select => 'play',
                 	playall   => 1,
         };
+	$formated->{itemActions} = _infoAction('song', $track->{id}) if $track->{type} ne 'podcast';
 	return $formated;
+}
+
+# what the "More" (M) icon opens
+sub _infoAction {
+	my ($type, $id) = @_;
+
+	return {
+		info => {
+			command     => ['sonic_info', 'items'],
+			fixedParams => { type => $type, id => $id },
+		},
+	};
 }
 
 sub _cacheTrack {
