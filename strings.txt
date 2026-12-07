@@ -135,3 +135,7 @@ PLUGIN_SQUEEZESONIC_FAILED
 PLUGIN_SQUEEZESONIC_TRACKS
 	EN	Number of tracks
 	FR	Nombre de pistes
+
+PLUGIN_SQUEEZESONIC_PREFS_TRACK_NUMBER
+	EN	Show track numbers
+	FR	Afficher les numéros de piste

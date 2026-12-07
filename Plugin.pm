@@ -575,6 +575,11 @@ sub _formatTrack {
                 	playall   => 1,
         };
 	$formated->{itemActions} = _infoAction('song', $track->{id}) if $track->{type} ne 'podcast';
+	if ($prefs->get('showTrackNumber') && $track->{track}) {
+		# saved favorites keep the name without the number
+		$formated->{favorites_title} = $formated->{name};
+		$formated->{$_} = "$track->{track}. $formated->{$_}" for qw(name line1);
+	}
 	return $formated;
 }
 
