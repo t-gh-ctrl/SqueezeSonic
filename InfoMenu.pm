@@ -7,6 +7,7 @@ use strict;
 use Slim::Control::Request;
 use Slim::Control::XMLBrowser;
 use Slim::Utils::Strings qw(cstring);
+use URI::Escape qw(uri_escape_utf8);
 
 use Plugins::SqueezeSonic::API;
 
@@ -15,8 +16,66 @@ use Plugins::SqueezeSonic::API;
 my %pages;
 
 sub init {
+	Slim::Control::Request::addDispatch( [ 'sonic_favorite', '_set', '_id' ], [ 0, 0, 0, \&favoriteCommand ] );
 	Slim::Control::Request::addDispatch( [ 'sonic_info', 'items', '_index', '_quantity' ],   [ 1, 1, 1, \&infoQuery ] );
 	Slim::Control::Request::addDispatch( [ 'sonic_browse', 'items', '_index', '_quantity' ], [ 1, 1, 1, \&browseQuery ] );
+}
+
+# Entry for the track menu of LMS. $key is the part of the track URL after "://".
+sub favoriteItem {
+	my ($client, $key) = @_;
+	my ($id) = $key =~ m{^(.*)-};
+
+	# The menu has to be answered at once: use what we last heard about this song
+	my $starred = Plugins::SqueezeSonic::API::cacheGet("starred$id");
+	if (!defined $starred) {
+		my $track = Plugins::SqueezeSonic::API::cacheGet("getSong$key");
+		$starred = $track && $track->{starred};
+	}
+
+	# and ask the server again, for the next time (changes made in other players)
+	Plugins::SqueezeSonic::API->submitQuery(sub {
+		my $song = shift->{'subsonic-response'}->{song};
+		_remember($id, $song->{starred}) if $song;
+	}, "getSong?id=$id");
+
+	# says what to do, rather than "toggle", so that asking twice does no harm
+	my $set = $starred ? 'unstar' : 'star';
+
+	return {
+		name => cstring($client, 'PLUGIN_SQUEEZESONIC_' . uc($set)),
+		type => 'text',
+		# web pages: our own template, which changes the label where it is
+		web  => { type => 'htmltemplate', value => 'plugins/SqueezeSonic/favoriteitem.html' },
+		sonicId     => $id,
+		sonicSet    => $set,
+		starLabel   => cstring($client, 'PLUGIN_SQUEEZESONIC_STAR'),
+		unstarLabel => cstring($client, 'PLUGIN_SQUEEZESONIC_UNSTAR'),
+		# other interfaces: run the command and redraw the menu
+		jive => {
+			nextWindow => 'refresh',
+			actions    => { go => { player => 0, cmd => [ 'sonic_favorite', $set, $id ] } },
+		},
+	};
+}
+
+sub favoriteCommand {
+	my $request = shift;
+	my $set = $request->getParam('_set');
+	my $id  = $request->getParam('_id');
+
+	return $request->setStatusBadParams() unless $set =~ /^(?:un)?star$/ && defined $id;
+
+	$request->setStatusProcessing();
+	Plugins::SqueezeSonic::API->submitQuery(sub {
+		_remember($id, $set eq 'star') if shift->{'subsonic-response'}->{status} eq 'ok';
+		$request->setStatusDone();
+	}, "$set?id=" . uri_escape_utf8($id));
+}
+
+sub _remember {
+	my ($id, $starred) = @_;
+	Plugins::SqueezeSonic::API->cacheSet("starred$id", $starred ? 1 : 0, 3600);
 }
 
 sub infoQuery {
@@ -109,6 +168,7 @@ sub _songPage {
 
 	_fetch($client, $cb, 'song', $id, sub {
 		my $song = Plugins::SqueezeSonic::Plugin::_cacheTrack(shift);
+		_remember($id, $song->{starred});
 
 		_page($client, $cb, $params, $song, Plugins::SqueezeSonic::Plugin::_formatTrack($song), $song->{play}, [
 			_link('ARTIST', $song->{artist}, 'artist', $song->{artistId}),
@@ -165,6 +225,8 @@ sub _starItem {
 					items => [ { type => 'text', name => cstring($client, 'PLUGIN_SQUEEZESONIC_FAILED') } ],
 				});
 			}
+
+			_remember($1, !$starred) if $starParam =~ /^id=(.*)/;
 
 			# The updated page is this item opened: give it what the header needs,
 			# the cover and the (LMS) favorite heart

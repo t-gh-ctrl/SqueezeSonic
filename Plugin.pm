@@ -188,6 +188,11 @@ sub songPlus {
                         }]
         };
 	
+	# add to / remove from the server's favorites, for our own tracks
+	if (my ($key) = $url =~ m{^sonics?://(.+)$}) {
+		unshift @$items, Plugins::SqueezeSonic::InfoMenu::favoriteItem($client, $key);
+	}
+
         my $info = [{
                         name  => cstring($client, 'PLUGIN_SQUEEZESONIC_PLUS'),
                         items => $items
