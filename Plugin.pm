@@ -159,22 +159,6 @@ sub _browseItems {
 							search => lc($params->{search}),
 							folder => $folder,
 						}]
-				},{
-						name => cstring($client, 'PLUGIN_SQUEEZESONIC_RANDOM'),
-						url  => \&albumList,
-						image => 'plugins/SqueezeSonic/html/images/random.png',
-						passthrough => [{
-                                		        mode => 'random',
-							folder => $folder,
-                        			}]
-				},{
-						name => cstring($client, 'PLUGIN_SQUEEZESONIC_RECENTLY_ADDED'),
-						url  => \&albumList,
-						image => 'html/images/newmusic.png',
-						passthrough => [{
-                                			        mode => 'newest',
-							folder => $folder,
-                        			}]
 				}, ($prefs->get('albumsByArtist') ? {
 						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_ALBUMS_BY_ARTIST'),
 						url  => \&allAlbumsList,
@@ -192,6 +176,22 @@ sub _browseItems {
 							folder => $folder,
 						}]
 				} : ()), {
+						name => cstring($client, 'PLUGIN_SQUEEZESONIC_RANDOM'),
+						url  => \&albumList,
+						image => 'plugins/SqueezeSonic/html/images/random.png',
+						passthrough => [{
+                                		        mode => 'random',
+							folder => $folder,
+                        			}]
+				},{
+						name => cstring($client, 'PLUGIN_SQUEEZESONIC_RECENTLY_ADDED'),
+						url  => \&albumList,
+						image => 'html/images/newmusic.png',
+						passthrough => [{
+                                			        mode => 'newest',
+							folder => $folder,
+                        			}]
+				},{
 						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_GENRES'),
 						url  => \&genresList,
 						image => 'html/images/genres.png',
