@@ -18,6 +18,7 @@ use Plugins::SqueezeSonic::API;
 use Plugins::SqueezeSonic::HTTP;
 use Plugins::SqueezeSonic::HTTPS;
 use Plugins::SqueezeSonic::Scrobble;
+use Plugins::SqueezeSonic::AlbumHandler;
 
 my $prefs = preferences('plugin.squeezesonic');
 
@@ -41,6 +42,10 @@ sub initPlugin {
 
 	Slim::Player::ProtocolHandlers->registerHandler(
 		sonics => 'Plugins::SqueezeSonic::HTTPS'
+	);
+
+	Slim::Player::ProtocolHandlers->registerHandler(
+		sonicalbum => 'Plugins::SqueezeSonic::AlbumHandler'
 	);
 	
 	Slim::Menu::TrackInfo->registerInfoProvider( squeezesonic => (
@@ -548,6 +553,7 @@ sub _formatAlbum {
 			line1 => $album->{name},
 			type  => 'playlist',
 			url   => \&album,
+			favorites_url => 'sonicalbum://' . $album->{id},
 			passthrough => [{
               			album_id => $album->{id},
                 		}],
@@ -632,7 +638,13 @@ sub album {
                                 push @$tracks, _formatTrack(_cacheTrack($track));
                         }
                         $cb->({
-                                items => $tracks
+                                items => $tracks,
+				# makes LMS show the album header, with its favorite state
+				albumData => [{
+					type  => 'text',
+					label => 'ALBUM',
+					name  => $album->{'subsonic-response'}->{album}->{name},
+				}],
                         });
         }, 'getAlbum',$args->{album_id},$prefs->get('tmusic'),"id=" . uri_escape_utf8($args->{album_id}));
 }
