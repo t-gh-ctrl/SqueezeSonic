@@ -109,16 +109,16 @@ PLUGIN_SQUEEZESONIC_PREFS_AUTH_TYPE
 	FR	Type d'authentification
 
 PLUGIN_SQUEEZESONIC_STAR
-	EN	Add to server favorites
-	FR	Ajouter aux favoris du serveur
+	EN	Add to Subsonic favorites
+	FR	Ajouter aux favoris Subsonic
 
 PLUGIN_SQUEEZESONIC_UNSTAR
-	EN	Remove from server favorites
-	FR	Retirer des favoris du serveur
+	EN	Remove from Subsonic favorites
+	FR	Retirer des favoris Subsonic
 
 PLUGIN_SQUEEZESONIC_FAILED
-	EN	The server could not do this
-	FR	Le serveur n'a pas pu le faire
+	EN	Subsonic could not do this
+	FR	Subsonic n'a pas pu le faire
 
 PLUGIN_SQUEEZESONIC_TRACKS
 	EN	Number of tracks
