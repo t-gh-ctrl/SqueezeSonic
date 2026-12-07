@@ -82,20 +82,6 @@ sub handleFeed {
 						passthrough => [{
 							search => lc($params->{search}),
 						}]
-				},{
-						name => cstring($client, 'PLUGIN_SQUEEZESONIC_RANDOM'),
-						url  => \&albumList,
-						image => 'plugins/SqueezeSonic/html/images/random.png',
-						passthrough => [{
-                                		        mode => 'random',
-                        			}]
-				},{
-						name => cstring($client, 'PLUGIN_SQUEEZESONIC_RECENTLY_ADDED'),
-						url  => \&albumList,
-						image => 'html/images/newmusic.png',
-						passthrough => [{
-                                			        mode => 'newest',
-                        			}]
 				}, ($prefs->get('albumsByArtist') ? {
 						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_ALBUMS_BY_ARTIST'),
 						url  => \&allAlbumsList,
@@ -111,6 +97,20 @@ sub handleFeed {
 							mode => 'alphabeticalByName',
 						}]
 				} : ()), {
+						name => cstring($client, 'PLUGIN_SQUEEZESONIC_RANDOM'),
+						url  => \&albumList,
+						image => 'plugins/SqueezeSonic/html/images/random.png',
+						passthrough => [{
+                                		        mode => 'random',
+                        			}]
+				},{
+						name => cstring($client, 'PLUGIN_SQUEEZESONIC_RECENTLY_ADDED'),
+						url  => \&albumList,
+						image => 'html/images/newmusic.png',
+						passthrough => [{
+                                			        mode => 'newest',
+                        			}]
+				},{
 						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_GENRES'),
 						url  => \&genresList,
 						image => 'html/images/genres.png',
