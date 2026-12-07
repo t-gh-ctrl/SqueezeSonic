@@ -1,0 +1,8 @@
+[%# "Add to / Remove from server favorites" in the track menu: acts in place, without opening a page %]
+<a href="#" class="browseItemLink"
+	data-set="[% item.sonicSet %]" data-star="[% item.starLabel | html %]" data-unstar="[% item.unstarLabel | html %]"
+	onclick="var set = this.getAttribute('data-set'), next = set == 'star' ? 'unstar' : 'star';
+		SqueezeJS.Controller.urlRequest('[% webroot %]anyurl?p0=sonic_favorite&amp;p1=' + set + '&amp;p2=[% item.sonicId | uri %]&amp;player=[% playerURI %]', 1);
+		this.setAttribute('data-set', next);
+		this.innerHTML = this.getAttribute('data-' + next);
+		return false;">[% item.name | html %]</a>
