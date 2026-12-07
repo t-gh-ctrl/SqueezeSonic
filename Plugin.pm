@@ -98,7 +98,7 @@ sub handleFeed {
 						foreach my $folder ( @{$folders->{'subsonic-response'}->{musicFolders}->{musicFolder}} ) {
 							push @$items, {
 								name  => $folder->{name},
-								image => 'html/images/musicfolder.png',
+								icon  => 'html/images/albums.png',
 								url   => \&library,
 								passthrough => [{
 									folder => $folder->{id},
