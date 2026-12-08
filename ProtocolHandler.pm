@@ -139,7 +139,6 @@ sub getNextTrack {
 		if ($subsonic_format eq $track->{suffix} && ($bitrate eq "raw" || $track->{bitRate} <= $bitrate)) {
 			$subsonic_format = "raw";
 		}
-		}
 		my $transcode = "format=" . $subsonic_format;
 		if ($bitrate ne "raw") {
 			$transcode = $transcode . "&estimateContentLength=true&maxBitRate=" . $bitrate;

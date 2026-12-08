@@ -55,7 +55,7 @@ sub initPlugin {
 	) );
 
 	Slim::Menu::GlobalSearch->registerInfoProvider( squeezesonic => (
-		func => \&search,
+		func => \&globalSearch,
 	) );
 	
 	$class->SUPER::initPlugin(
@@ -226,6 +226,9 @@ sub _folderKey {
 sub songPlus {
 	my ( $client, $url, $track, $remoteMeta, $tags ) = @_;
 
+	# nothing to offer for local files or other services
+	return unless $url =~ m{^sonics?://};
+
 	my $items;
 	
 	if ($remoteMeta->{artistId}){
@@ -269,6 +272,19 @@ sub songPlus {
         }];
 	return $info;
 
+}
+
+# entry in the global search results: Lyrion wants an item back, not a callback
+sub globalSearch {
+	my ($client, $tags) = @_;
+
+	return unless $tags->{search} && $prefs->get('suburl');
+
+	return {
+		name => cstring($client, 'PLUGIN_SQUEEZESONIC'),
+		url  => \&search,
+		passthrough => [{ q => $tags->{search} }],
+	};
 }
 
 sub search {
@@ -406,7 +422,7 @@ sub _formatPlaylist {
 	my ($playlist) = @_;
 
 	my $formated = {
-			name  => $playlist->{name} . ($playlist->{comment} ? ' - ' : ''),
+			name  => $playlist->{name} . ($playlist->{comment} ? " - $playlist->{comment}" : ''),
 			image => $playlist->{image},
 			type  => 'playlist',
 			url   => \&playlist,
@@ -724,6 +740,7 @@ sub startRadioGenre {
                         push @$tracks, $track->{play};
                 }
 		$client->execute( ["playlist", "playtracks", "listref", $tracks] );
+		$cb->({ items => [{ name => cstring($client, 'PLUGIN_SQUEEZESONIC_STARTRADIO'), type => 'text' }] });
         },'getSongsByGenre',$args->{genre} . _folderKey($args->{folder}),$prefs->get('tmusic'),"genre=" . uri_escape_utf8($args->{genre}) . "&count=" . $prefs->get('slists') . _folderParam($args->{folder}));
 }
 
@@ -807,6 +824,7 @@ sub startRadioArtist {
 				push @$tracks, $track->{play};
 			}
 			$client->execute( ["playlist", "playtracks", "listref", $tracks] );
+			$cb->({ items => [{ name => cstring($client, 'PLUGIN_SQUEEZESONIC_STARTRADIO'), type => 'text' }] });
 		});
         },'getSimilarSongs2',$args->{artistId},$prefs->get('tmusic'),"id=" . $args->{artistId} . "&count=" . $prefs->get('slists'));
 }
@@ -871,6 +889,9 @@ sub _getImage {
 }
 
 sub cleanup {
+	my ($client, $cb) = @_;
+
 	Plugins::SqueezeSonic::API->cacheClear;
+	$cb->({ items => [{ name => cstring($client, 'PLUGIN_SQUEEZESONIC_REFRESH'), type => 'text' }] });
 }
 1;
