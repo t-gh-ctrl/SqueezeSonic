@@ -56,6 +56,7 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
   - It is now only shown for Subsonic tracks.
 - Radio and Refresh lists did their job but never replied to the menu, which could leave an app waiting.
 - A playlist with a comment was shown as "Name - " with nothing after the dash, and it now appears as "Name - comment".
+- Cover art addresses changed on every request with token authentication, so the same pictures could be fetched again and again. They now stay the same (idea from [chiangww's fork](https://github.com/chiangww/SqueezeSonic-scrobble)).
 
 ### Upstream PRs included
 
@@ -78,6 +79,7 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
   - `fix-saved-tracks`: saved favorites and playlists keep the track details after cache expiry.
 - `fix-api`: fix error caching, special characters, cache keys.
 - `fix-menus`: fix global search, track menu, Radio, Refresh, playlist names.
+- `fix-covers`: fix changing cover art addresses.
 - `track-numbers`: optional track numbers.
 - `library-browsing`: optional browsing per library. Includes changes of branch `albums-menu`;
   - `albums-menu`: optional Albums (by Artist) and Albums (by Name) menus.
