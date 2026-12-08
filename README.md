@@ -11,105 +11,103 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 <details>
 <summary>'Albums (by Artist)' and 'Albums (by Name)' menus</summary>
 
-- Lists all albums, below Search.
-- New option: enable in the plugin settings (opt-in).
+- Both menus list all your albums and appear just below Search.
+- They are opt-in, so you need to enable the ones you want in the plugin settings.
 
 </details>
 <details>
 <summary>Browse libraries separately</summary>
 
-- New option: "Merge libraries" (checked by default, same behaviour as originally).
-- unchecked, there will be a menu entry for each library
+- A new "Merge libraries" option is checked by default, which keeps the original behaviour.
+- When you uncheck it, the menu shows one entry for each library so that their albums are no longer mixed together.
 
 </details>
 
-- Tag albums as Lyrion favorites ('heart' icon on the album page); originally songs only.
-- Tag albums and songs as Subsonic/Navidrome favorites (star/unstar), from the 'More' ('M') page or the menu of the playing song.
+- You can now tag albums as Lyrion favorites with the 'heart' icon on the album page, whereas the original plugin only allowed this for songs.
+- Albums and songs can also be starred or unstarred as Subsonic/Navidrome favorites, either from the 'More' ('M') page or from the menu of the playing song.
 
 <details>
 <summary>'More' page ('M' icon) for albums and songs</summary>
 
-- Show Artist, album, year, track number or count, duration.
-- Support to play, add, save to favorites.
+- The page shows details such as the artist, album, year, duration and track number (or number of tracks).
+- From there you can also play the item, add it to the queue or save it to your favorites.
 
 </details>
 
-- New option: show track numbers left of track names.
+- A new option shows the track number to the left of each track name.
 
 ### Fixes
 
 <details>
 <summary>Saved favorites keep the track details after cache expiry</summary>
 
-- Originally: the title, artist, cover were lost once the cache expired.
-- Cause: details only in a temporary cache, filled while browsing; afterwards server was asked for `<id>-<bitrate>.<format>` instead of `<id>`.
-- Now: real ID sent; details fetched again, without blocking Lyrion.
+- Before: the title, artist, cover were lost once the cache expired.
+- Cause: details were only in a temporary cache, filled while browsing; afterwards the server was asked for `<id>-<bitrate>.<format>` instead of `<id>`.
+- Now: real ID sent; the details are fetched again without blocking Lyrion.
 
 </details>
 <details>
 <summary>Max bitrate setting</summary>
 
-- Input: `"$prefs->get('transcodeBitrate')"` in quotes. Perl does not call methods inside strings.
-- Song address got `...=HASH(0x...)->get('transcodeBitrate')` instead of `128`; server asked for a wrong ID. Playback failed.
-- Also: `format=raw` (send original file) used for "Disabled (raw)" or same format, so limit ignored.
-- Now: songs above the limit are converted; lossless ones to MP3.
-- Favorites or queue entries saved with a limit set before: save them again.
+- The cause was that `"$prefs->get('transcodeBitrate')"` was written in quotes, and Perl does not call methods inside strings.
+- Song address got `...=HASH(0x...)->get('transcodeBitrate')` instead of `128`; the server asked for a wrong ID, so playback failed.
+- Also: `format=raw` (send original file) was used for "Disabled (raw)" or same format, so limit ignored.
+- Songs above the limit are now converted, with lossless files becoming MP3.
+- Favorites and queue entries that were saved while a limit was set are still broken, so you will need to save them again.
 
 </details>
 <details>
 <summary>Song address parsing</summary>
 
-- Format: `sonic://<id>-<bitrate>.<format>`.
-- Before: bitrate read from the first `-`, format from the first `.`. Wrong with IDs such as `tr-12`.
-- Now: both read from the end.
+- A song address looks like `sonic://<id>-<bitrate>.<format>`, but the plugin looked for the bitrate after the first `-` and for the format after the first `.`, which gave wrong values with IDs such as `tr-12`.
+- Both are now read from the end of the address.
 
 </details>
 <details>
 <summary>Playback errors</summary>
 
-- Before: error call placed after `return`, never reached. Failed lookup counted as success.
-- Now: Lyrion reports "Failed to get next track".
+- The error call was placed after a `return` and could never run, so a failed song lookup was treated as a success.
+- Lyrion now reports "Failed to get next track" when this happens.
 
 </details>
 <details>
 <summary>Server errors cached</summary>
 
-- Before: any reply cached, failures included. A brief outage left empty lists for up to the cache timeout.
-- Now: only successful replies cached.
+- Every reply from the server was cached, including failures, which meant that a brief outage could leave you with empty lists until the cache expired.
+- Only successful replies are cached now.
 
 </details>
 <details>
 <summary>Cache keys</summary>
 
-- Before: key ignored server, user and request parameters.
-- Changing server, user or list size showed old data. Genre named `random` or `newest` mixed with those lists.
+- The cache did not take the server, the user or the request parameters into account, so you could still see old data after changing the server, the user or the list size.
+- For the same reason, a genre named `random` or `newest` could get mixed up with the lists of random or recent albums.
 
 </details>
 <details>
 <summary>URL encoding</summary>
 
-- Genre, username, password put into the request URL as is.
-- `&`, `#`, `+`, `%` cut or altered the value: genre "R&B" failed, so did some logins.
-- Token login: password now hashed as UTF-8; non-Latin characters could crash it.
+- The genre, username and password were put into the request address without being encoded, so characters such as `&`, `#`, `+` or `%` cut off or altered the value, and a genre like "R&B" or some logins would fail.
+- With token authentication, a password containing non-Latin characters could also cause a crash, which is avoided by encoding it as UTF-8 before hashing.
 
 </details>
 <details>
 <summary>Global search</summary>
 
-- Before: Lyrion passes `(client, tags)` and expects a menu entry; plugin gave it the search function, which expects a callback.
-- Now: returns a "SqueezeSonic" entry running the search.
+- Lyrion's global search expects the plugin to hand back a menu entry, but it was given the plugin's own search function, which works differently and therefore failed.
+- It now gets a "SqueezeSonic" entry that runs the search when you open it.
 
 </details>
 <details>
 <summary>"More on Subsonic"</summary>
 
-- Before: track URL not checked. Shown on local and other services' tracks too, e.g. `Search ''`.
-- Now: Subsonic tracks only.
+- This menu appeared on every track, including local files and tracks from other services, where it could offer meaningless entries such as `Search ''`.
+- It is now only shown for Subsonic tracks.
 
 </details>
 
-- Radio, Refresh lists: the action ran, but the menu never got a reply; apps could be left waiting.
-- Playlist comments: a playlist with a comment showed as "Name - ", without the comment. Now "Name - comment".
+- Radio and Refresh lists did their job but never replied to the menu, which could leave an app waiting.
+- A playlist with a comment was shown as "Name - " with nothing after the dash, and it now appears as "Name - comment".
 
 ### Upstream PRs included
 
