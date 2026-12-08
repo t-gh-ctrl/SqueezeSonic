@@ -20,7 +20,7 @@ sub scanUrl {
 sub getFormatForURL {
 	my ($class, $url) = @_;
 	
-	my ($format) = $url =~ m{\.(.+?)$};
+	my ($format) = $url =~ m{\.([^.]+)$};
 
 	if ($format =~ /^flac$/) {
 		$format =~ s/flac/flc/;
@@ -89,8 +89,8 @@ sub getMetadataFor {
 		return {};
 	}
 
-	my ($format) = $url =~ m{\.(.+?)$};
-	my ($bitrate) = ($url =~ m{-(.*)\.});
+	my ($format) = $url =~ m{\.([^.]+)$};
+	my ($bitrate) = ($url =~ m{-([^-.]+)\.[^.]+$});
 	if ($bitrate eq "raw") {
 		$bitrate = $track->{bitRate};
 	}
@@ -122,23 +122,28 @@ sub getNextTrack {
 		my $br;
 		my $stream;
 
+		# the server does not know this song, or could not be reached
+		return $errorCb->('Failed to get next track', 'SqueezeSonic') unless $track->{suffix};
+
 		my $auth=Plugins::SqueezeSonic::API->getAuth();
 
-		my ($format) = $url =~ m{\.(.+?)$};
-		my ($bitrate) = ($url =~ m{-(.*)\.});
+		my ($format) = $url =~ m{\.([^.]+)$};
+		my ($bitrate) = ($url =~ m{-([^-.]+)\.[^.]+$});
 
 		$tid = $track->{streamId} if $track->{type} eq 'podcast';
 
 		my $subsonic_format = $format;
 		$subsonic_format =~ s/^flc$/flac/;
 
-		if ($subsonic_format eq $track->{suffix}) {
+		# "raw" sends the original file, whatever the bitrate limit says
+		if ($subsonic_format eq $track->{suffix} && ($bitrate eq "raw" || $track->{bitRate} <= $bitrate)) {
 			$subsonic_format = "raw";
+		}
 		}
 		my $transcode = "format=" . $subsonic_format;
 		if ($bitrate ne "raw") {
 			$transcode = $transcode . "&estimateContentLength=true&maxBitRate=" . $bitrate;
-			$br = $bitrate*1000;
+			$br = ($subsonic_format eq "raw" ? $track->{bitRate} : $bitrate)*1000;
 		} else {
 			$br = $track->{bitRate}*1000;
 		}
@@ -149,8 +154,6 @@ sub getNextTrack {
 		$song->duration($track->{duration});
 		$song->bitrate($br);
 		$successCb->();
-		return;
-		$errorCb->('Failed to get next track', 'SqueezeSonic');
 	}, $id);
 }
 
