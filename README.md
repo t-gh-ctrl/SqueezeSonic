@@ -22,18 +22,10 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 - unchecked, there will be a menu entry for each library
 
 </details>
-<details>
-<summary>Tag albums as Lyrion favorites</summary>
 
-- The original plugin allowed tagging only for songs; add support for albums ('heart' icon on the album page, to add/remove).
+- Tag albums as Lyrion favorites ('heart' icon on the album page); originally songs only.
+- Tag albums and songs as Subsonic/Navidrome favorites (star/unstar), from the 'More' ('M') page or the menu of the playing song.
 
-</details>
-<details>
-<summary>Tag Albums and songs as Subsonic/Navidrome favorites</summary>
-
-- Star/unstar on the server, from the 'More' ('M' icon) page, or from the menu of the playing song.
-
-</details>
 <details>
 <summary>'More' page ('M' icon) for albums and songs</summary>
 
@@ -41,12 +33,8 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 - Support to play, add, save to favorites.
 
 </details>
-<details>
-<summary>Show track numbers</summary>
 
-- New option: show track numbers, to show number shown left of the track name.
-
-</details>
+- New option: show track numbers left of track names.
 
 ### Fixes
 
@@ -119,18 +107,9 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 - Now: Subsonic tracks only.
 
 </details>
-<details>
-<summary>Radio, Refresh lists</summary>
 
-- Before: action done, but menu callback never called; apps could be left waiting.
-
-</details>
-<details>
-<summary>Playlist comments</summary>
-
-- Before: " - " appended to the name, comment itself left out.
-
-</details>
+- Radio, Refresh lists: the action ran, but the menu never got a reply; apps could be left waiting.
+- Playlist comments: a playlist with a comment showed as "Name - ", without the comment. Now "Name - comment".
 
 ### Upstream PRs included
 
