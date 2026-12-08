@@ -70,6 +70,10 @@ my %pending;
 sub getMetadataFor {
 	my ( $class, $client, $url ) = @_;
 
+	# The server passes plays on to Last.fm: give LMS's own scrobbler nothing to send
+	return {} if $prefs->get('reportPlays') && $prefs->get('serverLastfm')
+		&& (caller)[0] =~ /^Slim::Plugin::AudioScrobbler::/;
+
 	my ($id) = $url =~ m{^sonics?://(.+?)$};
 	my $track = Plugins::SqueezeSonic::API->cachedSong($id);
 

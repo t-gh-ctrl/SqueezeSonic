@@ -19,6 +19,7 @@ use Plugins::SqueezeSonic::HTTP;
 use Plugins::SqueezeSonic::HTTPS;
 use Plugins::SqueezeSonic::AlbumHandler;
 use Plugins::SqueezeSonic::InfoMenu;
+use Plugins::SqueezeSonic::Scrobble;
 
 my $prefs = preferences('plugin.squeezesonic');
 
@@ -58,6 +59,8 @@ sub initPlugin {
 		func => \&globalSearch,
 	) );
 	
+	Plugins::SqueezeSonic::Scrobble::init();
+
 	$class->SUPER::initPlugin(
 		feed   => \&handleFeed,
 		tag    => 'squeezesonic',

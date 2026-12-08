@@ -151,3 +151,11 @@ PLUGIN_SQUEEZESONIC_STAR_ALBUM
 PLUGIN_SQUEEZESONIC_UNSTAR_ALBUM
 	EN	Remove album from Subsonic favorites
 	FR	Retirer l'album des favoris Subsonic
+
+PLUGIN_SQUEEZESONIC_PREFS_REPORT_PLAYS
+	EN	Report playback to the server
+	FR	Signaler les lectures au serveur
+
+PLUGIN_SQUEEZESONIC_PREFS_SERVER_LASTFM
+	EN	Do not send Subsonic tracks to Last.fm from Lyrion
+	FR	Ne pas envoyer les morceaux Subsonic à Last.fm depuis Lyrion
