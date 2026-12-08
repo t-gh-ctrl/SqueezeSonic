@@ -20,6 +20,9 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
   - The page shows details such as the artist, album, year, duration and track number (or number of tracks).
   - From there you can also play the item, add it to the queue or save it to your favorites.
 - A new option shows the track number to the left of each track name.
+- Playback reporting (opt-in)
+  - With "Report playback to the server" checked, Navidrome shows what is playing and counts a play after half the song or four minutes.
+  - A second option stops Lyrion from also sending Subsonic tracks to Last.fm, for when your server already does that.
 
 ### Fixes
 
@@ -80,6 +83,7 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 - `fix-api`: fix error caching, special characters, cache keys.
 - `fix-menus`: fix global search, track menu, Radio, Refresh, playlist names.
 - `fix-covers`: fix changing cover art addresses.
+- `scrobbling`: optional playback reporting to the server.
 - `track-numbers`: optional track numbers.
 - `library-browsing`: optional browsing per library. Includes changes of branch `albums-menu`;
   - `albums-menu`: optional Albums (by Artist) and Albums (by Name) menus.
