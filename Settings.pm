@@ -31,13 +31,18 @@ sub prefs {
 sub handler {
 	my ($class, $client, $params) = @_;
 
-	if ($params->{'saveSettings'} && $params->{'username'} && $params->{'suburl'}) {
+	if ($params->{'saveSettings'} && $params->{'suburl'}
+		&& ($params->{'username'} || ($params->{'auth'} || '') eq 'apikey')) {
 		if ($params->{'username'}) {
 			$prefs->set('username', $params->{'username'});
 		}
 
 		if ($params->{'password'} && ($params->{'password'} ne "**********")) {
 			$prefs->set('password', $params->{'password'});
+		}
+
+		if ($params->{'apikey'} && ($params->{'apikey'} ne "**********")) {
+			$prefs->set('apikey', $params->{'apikey'});
 		}
 
 		if ($params->{'suburl'}) {
@@ -72,6 +77,7 @@ sub handler {
 
 	$params->{'prefs'}->{'username'} = $prefs->get('username');
 	$params->{'prefs'}->{'password'} = "**********";
+	$params->{'prefs'}->{'apikey'} = $prefs->get('apikey') ? "**********" : '';
 	$params->{'prefs'}->{'suburl'} = $prefs->get('suburl');
 	$params->{'prefs'}->{'slists'} = $prefs->get('slists') || '200';
 	$params->{'prefs'}->{'tlists'} = $prefs->get('tlists') || '600';

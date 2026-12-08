@@ -4,6 +4,7 @@ use strict;
 
 use JSON::XS::VersionOneAndTwo;
 use Digest::MD5 qw(md5_hex);
+use URI::Escape qw(uri_escape_utf8);
 
 use Slim::Utils::Cache;
 use Slim::Utils::Log;
@@ -15,6 +16,12 @@ my $log = logger('plugin.squeezesonic');
 
 sub getAuth {
 	my $auth;
+
+	# an API key stands on its own: servers refuse it when a username comes with it
+	if ( $prefs->get('auth') eq "apikey" ) {
+		return "apiKey=" . uri_escape_utf8($prefs->get('apikey')) . "&v=1.11.0&f=json&c=SqueezeSonic";
+	}
+
 	my $user = $prefs->get('username');
 	my $pass = $prefs->get('password');
 	if ( $prefs->get('auth') eq "password" ) {

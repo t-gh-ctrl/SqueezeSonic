@@ -2,6 +2,7 @@
 	[% WRAPPER settingSection %]
 		[% WRAPPER settingGroup title="PLUGIN_SQUEEZESONIC_PREFS_USER" desc="Username" %]<input type="text" class="stdedit" name="username" id="username" value="[% prefs.username %]" size="20" />[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SQUEEZESONIC_PREFS_PASSWORD" desc="Password" %]<input type="password" class="stdedit" name="password" id="password" value="[% prefs.password %]" size="20" />[% END %]
+		[% WRAPPER settingGroup title="PLUGIN_SQUEEZESONIC_PREFS_APIKEY" desc="Only for the authentication type API key, which needs no username or password. The server has to support it (OpenSubsonic)" %]<input type="password" class="stdedit" name="apikey" id="apikey" value="[% prefs.apikey %]" size="40" />[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SQUEEZESONIC_PREFS_SUBURL" desc="Full Subsonic server URL | https://foobarjo.org:4343" %]<input type="text" class="stdedit" name="suburl" id="suburl" value="[% prefs.suburl %]" size="50" />[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SQUEEZESONIC_PREFS_LISTS_SIZE" desc="Number of elements present in lists and returned by searches" %]<input type="text" class="stdedit" name="slists" id="slists" value="[% prefs.slists %]" size="5" />[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SQUEEZESONIC_PREFS_TIMEOUT_LISTS" desc="Timeout of genrated list in seconds" %]<input type="text" class="stdedit" name="tlists" id="tlists" value="[% prefs.tlists %]" size="5" />[% END %]
@@ -37,6 +38,7 @@
 			<select name="auth" id="auth">
                         	<option [% prefs.auth == "token" ? "selected" : "" %] value="token" >token</option>
                         	<option [% prefs.auth == "password" ? "selected" : "" %] value="password" >password</option>
+                        	<option [% prefs.auth == "apikey" ? "selected" : "" %] value="apikey" >API key</option>
                         </select>
 		[% END %]
 	[% END %]
