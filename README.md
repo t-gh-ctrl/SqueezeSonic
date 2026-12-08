@@ -6,51 +6,45 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 
 ## Changes
 
-Click an item for details.
-
 ### Added
 
 <details>
-<summary>'Albums (by Artist)' and 'Albums (by Name)' menus (opt-in)</summary>
+<summary>'Albums (by Artist)' and 'Albums (by Name)' menus</summary>
 
 - Lists all albums, below Search.
-- Enable each one in the plugin settings.
+- New option: enable in the plugin settings (opt-in).
 
 </details>
 <details>
 <summary>Browse libraries separately</summary>
 
-- Uncheck "Merge libraries" (checked by default, as in the original).
-- One menu entry per server music folder.
-- Playlists and podcasts stay common.
+- New option: "Merge libraries" (checked by default, same behaviour as originally).
+- unchecked, there will be a menu entry for each library
 
 </details>
 <details>
-<summary>Albums as Lyrion favorites</summary>
+<summary>Tag albums as Lyrion favorites</summary>
 
-- Original: songs only.
-- Heart on the album page, to add or remove.
-
-</details>
-<details>
-<summary>Albums/songs as Subsonic/Navidrome favorites</summary>
-
-- Star/unstar on the server.
-- From the "M" page, or the menu of the playing song.
+- The original plugin allowed tagging only for songs; add support for albums ('heart' icon on the album page, to add/remove).
 
 </details>
 <details>
-<summary>"M" (More) page for albums and songs</summary>
+<summary>Tag Albums and songs as Subsonic/Navidrome favorites</summary>
 
-- Artist, album, year, track number or count, duration.
-- Play, add, save to favorites.
+- Star/unstar on the server, from the 'More' ('M' icon) page, or from the menu of the playing song.
 
 </details>
 <details>
-<summary>Track numbers (opt-in)</summary>
+<summary>'More' page ('M' icon) for albums and songs</summary>
 
-- Number shown left of the track name.
-- Saved favorites keep the name without it.
+- Show Artist, album, year, track number or count, duration.
+- Support to play, add, save to favorites.
+
+</details>
+<details>
+<summary>Show track numbers</summary>
+
+- New option: show track numbers, to show number shown left of the track name.
 
 </details>
 
@@ -59,82 +53,89 @@ Click an item for details.
 <details>
 <summary>Saved favorites keep track details</summary>
 
-- Before: title, artist, cover lost once the cache expired.
-- Now: fetched again from the server.
+- Before: details only in a temporary cache, filled while browsing.
+- After expiry, server was asked for `<id>-<bitrate>.<format>` instead of `<id>`: title, artist, cover lost.
+- Now: real ID sent; details fetched again, without blocking Lyrion.
 
 </details>
 <details>
 <summary>Max bitrate setting</summary>
 
-- Before: any limit broke playback (setting name ended up in the song address).
-- Before: limit ignored for "Disabled (raw)" or songs already in the chosen format.
+- Input: `"$prefs->get('transcodeBitrate')"` in quotes. Perl does not call methods inside strings.
+- Song address got `...=HASH(0x...)->get('transcodeBitrate')` instead of `128`; server asked for a wrong ID. Playback failed.
+- Also: `format=raw` (send original file) used for "Disabled (raw)" or same format, so limit ignored.
 - Now: songs above the limit are converted; lossless ones to MP3.
 - Favorites or queue entries saved with a limit set before: save them again.
 
 </details>
 <details>
-<summary>Song IDs containing hyphens</summary>
+<summary>Song address parsing</summary>
 
-- Before: bitrate misread from the song address.
+- Format: `sonic://<id>-<bitrate>.<format>`.
+- Before: bitrate read from the first `-`, format from the first `.`. Wrong with IDs such as `tr-12`.
+- Now: both read from the end.
 
 </details>
 <details>
 <summary>Playback errors</summary>
 
-- Before: failed song lookup counted as success.
-- Now: Lyrion reports it.
+- Before: error call placed after `return`, never reached. Failed lookup counted as success.
+- Now: Lyrion reports "Failed to get next track".
 
 </details>
 <details>
 <summary>Server errors cached</summary>
 
-- Before: a brief outage left empty lists until the cache expired.
-- Cache now also separate per server, user and request.
+- Before: any reply cached, failures included. A brief outage left empty lists for up to the cache timeout.
+- Now: only successful replies cached.
 
 </details>
 <details>
-<summary>Special characters</summary>
+<summary>Cache keys</summary>
 
-- Before: genres such as "R&B" failed; so did some usernames and passwords.
+- Before: key ignored server, user and request parameters.
+- Changing server, user or list size showed old data. Genre named `random` or `newest` mixed with those lists.
+
+</details>
+<details>
+<summary>URL encoding</summary>
+
+- Genre, username, password put into the request URL as is.
+- `&`, `#`, `+`, `%` cut or altered the value: genre "R&B" failed, so did some logins.
+- Token login: password now hashed as UTF-8; non-Latin characters could crash it.
 
 </details>
 <details>
 <summary>Global search</summary>
 
-- Before: SqueezeSonic part failed.
+- Before: Lyrion passes `(client, tags)` and expects a menu entry; plugin gave it the search function, which expects a callback.
+- Now: returns a "SqueezeSonic" entry running the search.
 
 </details>
 <details>
 <summary>"More on Subsonic"</summary>
 
-- Before: shown on every track, local files included.
+- Before: track URL not checked. Shown on local and other services' tracks too, e.g. `Search ''`.
+- Now: Subsonic tracks only.
 
 </details>
 <details>
 <summary>Radio, Refresh lists</summary>
 
-- Before: no reply to the menu.
+- Before: action done, but menu callback never called; apps could be left waiting.
 
 </details>
 <details>
 <summary>Playlist comments</summary>
 
-- Before: name ended in " - ", comment missing.
+- Before: " - " appended to the name, comment itself left out.
 
 </details>
-<details>
-<summary>FLAC stream format (<a href="https://github.com/foobarjo/SqueezeSonic/pull/12">PR #12</a>)</summary>
 
-- Server was asked for "flc" instead of "flac".
-- By Damian Dibbets.
+### Upstream PRs included
 
-</details>
-<details>
-<summary>Missing string, typo (<a href="https://github.com/foobarjo/SqueezeSonic/pull/10">PR #10</a>)</summary>
-
-- By getzze.
-
-</details>
+- FLAC stream format ([PR #12](https://github.com/foobarjo/SqueezeSonic/pull/12), Damian Dibbets).
+- Missing string, typo ([PR #10](https://github.com/foobarjo/SqueezeSonic/pull/10), getzze).
 
 ## Installation
 
