@@ -4,11 +4,11 @@
     <title lang="EN">SqueezeSonic (temporary fork)</title>
   </details>
   <plugins>
-    <plugin name="SqueezeSonic" version="0.8.6" minTarget="7.6" maxTarget="*">
+    <plugin name="SqueezeSonic" version="0.8.7" minTarget="7.6" maxTarget="*">
       <title lang="EN">SqueezeSonic</title>
       <desc lang="EN">Subsonic client. Temporary fork of foobarjo's plugin.</desc>
-      <url>https://raw.githubusercontent.com/t-gh-ctrl/SqueezeSonic/main/dist/SqueezeSonic-0.8.6.zip</url>
-      <sha>a1ce2c5ae6936a197e448d49a88388f4a2669155</sha>
+      <url>https://raw.githubusercontent.com/t-gh-ctrl/SqueezeSonic/main/dist/SqueezeSonic-0.8.7.zip</url>
+      <sha>df75a1d0a00d9e6d442483a9d950fdcbf91a197a</sha>
       <link>https://github.com/t-gh-ctrl/SqueezeSonic</link>
       <creator>foobarjo, t-gh-ctrl</creator>
       <category>musicservices</category>
