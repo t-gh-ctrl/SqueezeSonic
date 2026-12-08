@@ -4,6 +4,14 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 
 **Temporary fork** of [foobarjo/SqueezeSonic](https://github.com/foobarjo/SqueezeSonic), until foobarjo imports whatever they see fit. (Thanks foobarjo for the original plugin!).
 
+## Installation
+
+1. Remove any manually installed SqueezeSonic.
+2. Lyrion: Settings > Plugins > Additional Repositories. Add:
+   `https://raw.githubusercontent.com/t-gh-ctrl/SqueezeSonic/main/repo.xml`
+3. Enable SqueezeSonic, apply, restart.
+4. Enter server and credentials in the plugin settings.
+
 ## Changes
 
 ### Added
@@ -66,7 +74,7 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 - FLAC stream format (https://github.com/foobarjo/SqueezeSonic/pull/12)
 - Missing string, typo (https://github.com/foobarjo/SqueezeSonic/pull/10)
 
-- ~~Playback reporting from [chiangww's fork](https://github.com/chiangww/SqueezeSonic-scrobble)~~ (a fork, not a pull request) was considered for inclusion but had the issues below, so we implemented the feature ourselves. They come from reading its code, without running it.
+- ~~Playback reporting from [chiangww's fork](https://github.com/chiangww/SqueezeSonic-scrobble)~~ (fork) was considered for inclusion but had the issues below, so we implemented it from scratch (issues found by code analysis - not running it).
 
 | Problem | Effect |
 |---|---|
@@ -78,14 +86,6 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 | No "now playing" report | Navidrome does not show the current activity |
 | No setting to turn it off | Everyone reports, wanted or not |
 | Song ID is not URL-encoded, and there are leftover debug code and unreachable conditions | Fragile and harder to maintain |
-
-## Installation
-
-1. Remove any manually installed SqueezeSonic.
-2. Lyrion: Settings > Plugins > Additional Repositories. Add:
-   `https://raw.githubusercontent.com/t-gh-ctrl/SqueezeSonic/main/repo.xml`
-3. Enable SqueezeSonic, apply, restart.
-4. Enter server and credentials in the plugin settings.
 
 ## Branches
 
