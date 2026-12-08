@@ -18,6 +18,10 @@ Added:
 Fixes:
 
 - Fix: saved favorites keep track details after cache expiry.
+- Fix: max bitrate setting (broke playback; ignored for songs already in the chosen format).
+- Fix: playback errors reported.
+- Fix: server errors no longer cached; special characters in genres, username, password.
+- Fix: global search, "More on Subsonic" on non-Subsonic tracks, Radio, Refresh, playlist comments.
 - Fix: FLAC stream format ([PR #12](https://github.com/foobarjo/SqueezeSonic/pull/12)).
 - Missing string, typo ([PR #10](https://github.com/foobarjo/SqueezeSonic/pull/10)).
 
@@ -34,6 +38,9 @@ Fixes:
 - `main`: all the changes in one place (Install from here).
 - `master`: same as original.
 - `fix-saved-tracks`: saved favorites and playlists keep the track details after cache expiry.
+- `fix-playback`: bitrate limit, playback errors. Includes changes of branch `fix-saved-tracks`.
+- `fix-api`: error caching, special characters, cache keys.
+- `fix-menus`: global search, track menu, Radio, Refresh, playlist names.
 - `track-numbers`: optional track numbers.
 - `library-browsing`: optional browsing per library. Includes changes of branch `albums-menu`;
   - `albums-menu`: optional Albums (by Artist) and Albums (by Name) menus.
