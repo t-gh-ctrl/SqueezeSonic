@@ -51,10 +51,10 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 ### Fixes
 
 <details>
-<summary>Saved favorites keep track details</summary>
+<summary>Saved favorites keep the track details after cache expiry</summary>
 
-- Before: details only in a temporary cache, filled while browsing.
-- After expiry, server was asked for `<id>-<bitrate>.<format>` instead of `<id>`: title, artist, cover lost.
+- Originally: the title, artist, cover were lost once the cache expired.
+- Cause: details only in a temporary cache, filled while browsing; afterwards server was asked for `<id>-<bitrate>.<format>` instead of `<id>`.
 - Now: real ID sent; details fetched again, without blocking Lyrion.
 
 </details>
