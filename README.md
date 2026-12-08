@@ -31,6 +31,7 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 - Playback reporting (opt-in)
   - With "Report playback to the server" checked, Navidrome shows what is playing and counts a play after half the song or four minutes.
   - A second option stops Lyrion from also sending Subsonic tracks to Last.fm, for when the subsonic server already does that, to avoid duplicates.
+- API key login, with no username or password, for servers that support it (OpenSubsonic), such as recent Navidrome versions.
 
 ### Fixes
 
@@ -103,6 +104,7 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 - `fix-menus`: fix global search, track menu, Radio, Refresh, playlist names.
 - `fix-covers`: fix changing cover art addresses.
 - `scrobbling`: optional playback reporting to the server.
+- `api-key`: login with an API key.
 - `track-numbers`: optional track numbers.
 - `library-browsing`: optional browsing per library. Includes changes of branch `albums-menu`;
   - `albums-menu`: optional Albums (by Artist) and Albums (by Name) menus.
