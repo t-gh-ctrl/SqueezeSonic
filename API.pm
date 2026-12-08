@@ -36,6 +36,12 @@ sub getAuth {
 sub _auth {
 	my ($salt) = @_;
 	my $auth;
+
+	# an API key stands on its own: servers refuse it when a username comes with it
+	if ( $prefs->get('auth') eq "apikey" ) {
+		return "apiKey=" . uri_escape_utf8($prefs->get('apikey')) . "&v=1.11.0&f=json&c=SqueezeSonic";
+	}
+
 	my $user = uri_escape_utf8($prefs->get('username'));
 	my $pass = $prefs->get('password');
 	if ( $prefs->get('auth') eq "password" ) {
@@ -136,7 +142,7 @@ sub get {
 	# the same list differs between servers, users and parameters; songs are also
 	# cached elsewhere under their plain name
 	my $key = $command . $id;
-	$key .= md5_hex(encode_utf8(join "\n", $prefs->get('suburl'), $prefs->get('username'), $params)) if $command ne 'getSong';
+	$key .= md5_hex(encode_utf8(join "\n", $prefs->get('suburl'), $prefs->get('username'), $prefs->get('apikey'), $params)) if $command ne 'getSong';
 
         my $cached = cacheGet($key) || "nc";
         if ($cached eq "nc") {

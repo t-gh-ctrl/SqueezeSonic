@@ -159,3 +159,7 @@ PLUGIN_SQUEEZESONIC_PREFS_REPORT_PLAYS
 PLUGIN_SQUEEZESONIC_PREFS_SERVER_LASTFM
 	EN	Do not send Subsonic tracks to Last.fm from Lyrion
 	FR	Ne pas envoyer les morceaux Subsonic à Last.fm depuis Lyrion
+
+PLUGIN_SQUEEZESONIC_PREFS_APIKEY
+	EN	API key
+	FR	Clé API
