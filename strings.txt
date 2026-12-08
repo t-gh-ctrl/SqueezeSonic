@@ -143,3 +143,11 @@ PLUGIN_SQUEEZESONIC_PREFS_TRACK_NUMBER
 PLUGIN_SQUEEZESONIC_TRANSCODE_AUTO_NOT_DETERMINED
 	EN	Cannot determine Auto transcoding format because Subsonic server does not send transcodedSuffix. Fallback to raw format.
 	FR	Impossible de déterminer le format de transcodage Auto car le serveur Subsonic n'envoie pas transcodedSuffix. Pas de transcodage utilisé.
+
+PLUGIN_SQUEEZESONIC_STAR_ALBUM
+	EN	Add album to Subsonic favorites
+	FR	Ajouter l'album aux favoris Subsonic
+
+PLUGIN_SQUEEZESONIC_UNSTAR_ALBUM
+	EN	Remove album from Subsonic favorites
+	FR	Retirer l'album des favoris Subsonic
