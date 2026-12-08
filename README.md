@@ -23,7 +23,7 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 
   </details>
 - You can now tag albums as Lyrion favorites with the 'heart' icon on the album page, whereas the original plugin only allowed this for songs.
-- Albums and songs can also be starred or unstarred as Subsonic/Navidrome favorites, either from the 'More' ('M') page or from the menu of the playing song.
+- Albums and songs can also be starred or unstarred as Subsonic/Navidrome favorites, either from the 'More' ('M') page or from the menu of the playing song. That menu also links to the song's album.
 - <details>
   <summary>'More' page ('M' icon) for albums and songs</summary>
 
