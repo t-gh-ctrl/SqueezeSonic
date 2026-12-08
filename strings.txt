@@ -143,3 +143,11 @@ PLUGIN_SQUEEZESONIC_PREFS_ALBUM_YEAR
 PLUGIN_SQUEEZESONIC_PREFS_MERGE_LIBRARIES
 	EN	Merge libraries
 	FR	Fusionner les bibliothèques
+
+PLUGIN_SQUEEZESONIC_PREFS_REPORT_PLAYS
+	EN	Report playback to the server
+	FR	Signaler les lectures au serveur
+
+PLUGIN_SQUEEZESONIC_PREFS_SERVER_LASTFM
+	EN	Do not send Subsonic tracks to Last.fm from Lyrion
+	FR	Ne pas envoyer les morceaux Subsonic à Last.fm depuis Lyrion
