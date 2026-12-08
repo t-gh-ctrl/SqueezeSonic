@@ -2,21 +2,26 @@
 
 Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. Navidrome.
 
-**Temporary fork** of [foobarjo/SqueezeSonic](https://github.com/foobarjo/SqueezeSonic), until foobarjo imports whatever they see fit. Thanks, foobarjo, for the plugin.
+**Temporary fork** of [foobarjo/SqueezeSonic](https://github.com/foobarjo/SqueezeSonic), until foobarjo imports whatever they see fit. (Thanks foobarjo for the original plugin!).
 
-## Added
+## Changes
 
-- Albums (by Artist), Albums (by Name) menus. Opt-in.
-- Browse libraries separately. Uncheck "Merge libraries".
-- Albums as Lyrion favorites.
-- "M" page for albums and songs.
-- Add/remove Subsonic favorites, also from the playing song.
-- Track numbers. Opt-in.
+Added:
+
+- 'Albums (by Artist)' and 'Albums (by Name)' menus (opt-in option).
+- Browse libraries separately ("Merge libraries" option - enabled by default to reflect the original plugin's behaviour).
+- Support for tagging albums/songs as Lyrion favorites.
+- Support for tagging albums/songs as Subsonic/Navidrome server favorites.
+- "More" ('M' icon) added to albums and songs pages.
+- Show track numbers (opt-in option).
+
+Fixes:
+
 - Fix: saved favorites keep track details after cache expiry.
-- Fix: FLAC stream format ([PR #12](https://github.com/foobarjo/SqueezeSonic/pull/12), Damian Dibbets).
-- Missing string, typo ([PR #10](https://github.com/foobarjo/SqueezeSonic/pull/10), getzze).
+- Fix: FLAC stream format ([PR #12](https://github.com/foobarjo/SqueezeSonic/pull/12)).
+- Missing string, typo ([PR #10](https://github.com/foobarjo/SqueezeSonic/pull/10)).
 
-## Install
+## Installation
 
 1. Remove any manually installed SqueezeSonic.
 2. Lyrion: Settings > Plugins > Additional Repositories. Add:
@@ -26,6 +31,12 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 
 ## Branches
 
-- `main`: everything. Install from here.
+- `main`: all the changes in one place (Install from here).
 - `master`: same as original.
-- Others: one change each. `library-browsing` needs `albums-menu`; `info-menu` needs `album-favorites`.
+- `fix-saved-tracks`: saved favorites and playlists keep the track details after cache expiry.
+- `track-numbers`: optional track numbers.
+- `library-browsing`: optional browsing per library. Includes changes of branch `albums-menu`;
+  - `albums-menu`: optional Albums (by Artist) and Albums (by Name) menus.
+- `info-menu`: "M" page, Subsonic favorites. Includes changes of branch `album-favorites`;
+  - `album-favorites`: albums as Lyrion favorites, 'heart' icon on album page.
+- `pr-12-flac-format`: https://github.com/foobarjo/SqueezeSonic/pull/12
