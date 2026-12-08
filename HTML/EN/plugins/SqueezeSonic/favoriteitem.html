@@ -2,7 +2,7 @@
 <a href="#" class="browseItemLink"
 	data-set="[% item.sonicSet %]" data-star="[% item.starLabel | html %]" data-unstar="[% item.unstarLabel | html %]"
 	onclick="var set = this.getAttribute('data-set'), next = set == 'star' ? 'unstar' : 'star';
-		SqueezeJS.Controller.urlRequest('[% webroot %]anyurl?p0=sonic_favorite&amp;p1=' + set + '&amp;p2=[% item.sonicId | uri %]&amp;player=[% playerURI %]', 1);
+		SqueezeJS.Controller.urlRequest('[% webroot %]anyurl?p0=sonic_favorite&amp;p1=' + set + '&amp;p2=[% item.sonicId | uri %]&amp;p3=[% item.sonicType %]&amp;player=[% playerURI %]', 1);
 		this.setAttribute('data-set', next);
 		this.innerHTML = this.getAttribute('data-' + next);
 		return false;">[% item.name | html %]</a>

@@ -190,7 +190,11 @@ sub songPlus {
 	
 	# add to / remove from the server's favorites, for our own tracks
 	if (my ($key) = $url =~ m{^sonics?://(.+)$}) {
-		unshift @$items, Plugins::SqueezeSonic::InfoMenu::favoriteItem($client, $key);
+		unshift @$items, Plugins::SqueezeSonic::InfoMenu::favoriteItem($client, $key),
+			$remoteMeta->{albumId} ? (
+				Plugins::SqueezeSonic::InfoMenu::favoriteAlbumItem($client, $remoteMeta->{albumId}),
+				_albumLink($client, $remoteMeta),
+			) : ();
 	}
 
         my $info = [{
@@ -199,6 +203,23 @@ sub songPlus {
         }];
 	return $info;
 
+}
+
+# "Album: name" in the track menu, opening the album of the song
+sub _albumLink {
+	my ($client, $meta) = @_;
+
+	my $item = _formatAlbum({ id => $meta->{albumId}, name => $meta->{album}, artist => $meta->{artist} });
+	delete @$item{qw(image line1 type itemActions)};
+	$item->{favorites_title} = $item->{name};
+	$item->{name} = cstring($client, 'ALBUM') . ": $meta->{album}";
+	$item->{url} = sub {
+		# only now: an image on the line itself would put placeholders on all the others
+		$item->{image} = $meta->{cover};
+		album(@_);
+	};
+
+	return $item;
 }
 
 sub search {

@@ -123,3 +123,11 @@ PLUGIN_SQUEEZESONIC_FAILED
 PLUGIN_SQUEEZESONIC_TRACKS
 	EN	Number of tracks
 	FR	Nombre de pistes
+
+PLUGIN_SQUEEZESONIC_STAR_ALBUM
+	EN	Add album to Subsonic favorites
+	FR	Ajouter l'album aux favoris Subsonic
+
+PLUGIN_SQUEEZESONIC_UNSTAR_ALBUM
+	EN	Remove album from Subsonic favorites
+	FR	Retirer l'album des favoris Subsonic
