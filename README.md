@@ -42,7 +42,7 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 <summary>Saved favorites keep the track details after cache expiry</summary>
 
 - Before: the title, artist, cover were lost once the cache expired.
-- Cause: details were only in a temporary cache, filled while browsing; afterwards the server was asked for `<id>-<bitrate>.<format>` instead of `<id>`.
+- Cause: the details were stored in a temporary cache (filled while browsing); afterwards the server was asked for `<id>-<bitrate>.<format>` instead of `<id>`.
 - Now: real ID sent; the details are fetched again without blocking Lyrion.
 
 </details>
@@ -111,8 +111,8 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 
 ### Upstream PRs included
 
-- FLAC stream format ([PR #12](https://github.com/foobarjo/SqueezeSonic/pull/12), Damian Dibbets).
-- Missing string, typo ([PR #10](https://github.com/foobarjo/SqueezeSonic/pull/10), getzze).
+- FLAC stream format (https://github.com/foobarjo/SqueezeSonic/pull/12)
+- Missing string, typo (https://github.com/foobarjo/SqueezeSonic/pull/10)
 
 ## Installation
 
@@ -126,10 +126,10 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 
 - `main`: all the changes in one place (Install from here).
 - `master`: same as original.
-- `fix-saved-tracks`: saved favorites and playlists keep the track details after cache expiry.
-- `fix-playback`: bitrate limit, playback errors. Includes changes of branch `fix-saved-tracks`.
-- `fix-api`: error caching, special characters, cache keys.
-- `fix-menus`: global search, track menu, Radio, Refresh, playlist names.
+- `fix-playback`: fix bitrate limit, playback errors. Includes changes of branch `fix-saved-tracks`.
+  - `fix-saved-tracks`: saved favorites and playlists keep the track details after cache expiry.
+- `fix-api`: fix error caching, special characters, cache keys.
+- `fix-menus`: fix global search, track menu, Radio, Refresh, playlist names.
 - `track-numbers`: optional track numbers.
 - `library-browsing`: optional browsing per library. Includes changes of branch `albums-menu`;
   - `albums-menu`: optional Albums (by Artist) and Albums (by Name) menus.
