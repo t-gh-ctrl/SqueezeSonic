@@ -73,19 +73,23 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 
 - FLAC stream format (https://github.com/foobarjo/SqueezeSonic/pull/12)
 - Missing string, typo (https://github.com/foobarjo/SqueezeSonic/pull/10)
-
 - ~~Playback reporting from [chiangww's fork](https://github.com/chiangww/SqueezeSonic-scrobble)~~ (fork) was considered for inclusion but had the issues below, so we implemented it from scratch (issues found by code analysis - not running it).
 
-| Problem | Effect |
-|---|---|
-| Play time is measured by the clock, not the player | A song paused for a while counts as played |
-| The same song starting again is treated as a resume | With repeat on one song, the plays are not counted separately |
-| A play is only sent when the song changes or stops | It arrives late, and is lost if Lyrion restarts first |
-| No handling of synced players | The same play may be counted more than once |
-| Every reply is logged as "OK" | Failures go unnoticed |
-| No "now playing" report | Navidrome does not show the current activity |
-| No setting to turn it off | Everyone reports, wanted or not |
-| Song ID is not URL-encoded, and there are leftover debug code and unreachable conditions | Fragile and harder to maintain |
+  <details>
+  <summary>Problems found</summary>
+
+  | Problem | Effect |
+  |---|---|
+  | Play time is measured by the clock, not the player | A song paused for a while counts as played |
+  | The same song starting again is treated as a resume | With repeat on one song, the plays are not counted separately |
+  | A play is only sent when the song changes or stops | It arrives late, and is lost if Lyrion restarts first |
+  | No handling of synced players | The same play may be counted more than once |
+  | Every reply is logged as "OK" | Failures go unnoticed |
+  | No "now playing" report | Navidrome does not show the current activity |
+  | No setting to turn it off | Everyone reports, wanted or not |
+  | Song ID is not URL-encoded, and there are leftover debug code and unreachable conditions | Fragile and harder to maintain |
+
+  </details>
 
 ## Branches
 
