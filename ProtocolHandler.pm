@@ -132,13 +132,14 @@ sub getNextTrack {
 
 		$tid = $track->{streamId} if $track->{type} eq 'podcast';
 
-		if ($format eq $track->{suffix}) {
+		# "raw" sends the original file, whatever the bitrate limit says
+		if ($format eq $track->{suffix} && ($bitrate eq "raw" || $track->{bitRate} <= $bitrate)) {
 			$format = "raw";
 		}
 		my $transcode = "format=" . $format;
 		if ($bitrate ne "raw") {
 			$transcode = $transcode . "&estimateContentLength=true&maxBitRate=" . $bitrate;
-			$br = $bitrate*1000;
+			$br = ($format eq "raw" ? $track->{bitRate} : $bitrate)*1000;
 		} else {
 			$br = $track->{bitRate}*1000;
 		}
