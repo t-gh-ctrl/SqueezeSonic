@@ -17,6 +17,7 @@ use Slim::Utils::Prefs;
 use Plugins::SqueezeSonic::API;
 use Plugins::SqueezeSonic::HTTP;
 use Plugins::SqueezeSonic::HTTPS;
+use Plugins::SqueezeSonic::Scrobble;
 
 my $prefs = preferences('plugin.squeezesonic');
 
@@ -50,6 +51,8 @@ sub initPlugin {
 		func => \&search,
 	) );
 	
+	Plugins::SqueezeSonic::Scrobble::init();
+
 	$class->SUPER::initPlugin(
 		feed   => \&handleFeed,
 		tag    => 'squeezesonic',

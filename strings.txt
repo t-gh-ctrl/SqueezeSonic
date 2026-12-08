@@ -107,3 +107,11 @@ PLUGIN_SQUEEZESONIC_REFRESH
 PLUGIN_SQUEEZESONIC_PREFS_AUTH_TYPE
 	EN	Authentication Type
 	FR	Type d'authentification
+
+PLUGIN_SQUEEZESONIC_PREFS_REPORT_PLAYS
+	EN	Report playback to the server
+	FR	Signaler les lectures au serveur
+
+PLUGIN_SQUEEZESONIC_PREFS_SERVER_LASTFM
+	EN	Do not send Subsonic tracks to Last.fm from Lyrion
+	FR	Ne pas envoyer les morceaux Subsonic à Last.fm depuis Lyrion

@@ -39,5 +39,7 @@
                         	<option [% prefs.auth == "password" ? "selected" : "" %] value="password" >password</option>
                         </select>
 		[% END %]
+		[% WRAPPER settingGroup title="PLUGIN_SQUEEZESONIC_PREFS_REPORT_PLAYS" desc="Show what is playing on the server, and count plays there" %]<input type="checkbox" name="reportPlays" id="reportPlays" value="1" [% prefs.reportPlays ? "checked" : "" %] />[% END %]
+		[% WRAPPER settingGroup title="PLUGIN_SQUEEZESONIC_PREFS_SERVER_LASTFM" desc="Leave Last.fm to the server: Subsonic tracks are not sent to it by Lyrion. Needs playback reporting" %]<input type="checkbox" name="serverLastfm" id="serverLastfm" value="1" [% prefs.serverLastfm ? "checked" : "" %] />[% END %]
 	[% END %]
 [% PROCESS settings/footer.html %]

@@ -68,6 +68,9 @@ sub handler {
  		if ($params->{'auth'}) {
 			$prefs->set('auth', $params->{'auth'});
 		}
+		# unchecked boxes are not submitted
+		$prefs->set('reportPlays', $params->{'reportPlays'} ? 1 : 0);
+		$prefs->set('serverLastfm', $params->{'serverLastfm'} ? 1 : 0);
 	}
 
 	$params->{'prefs'}->{'username'} = $prefs->get('username');
@@ -78,6 +81,8 @@ sub handler {
 	$params->{'prefs'}->{'tmusic'} = $prefs->get('tmusic') || '3600';
 	$params->{'prefs'}->{'transcodeBitrate'} = $prefs->get('transcodeBitrate') || 'raw';
 	$params->{'prefs'}->{'transcodeFormat'} = $prefs->get('transcodeFormat') || 'raw';
+	$params->{'prefs'}->{'reportPlays'} = $prefs->get('reportPlays');
+	$params->{'prefs'}->{'serverLastfm'} = $prefs->get('serverLastfm');
 	$params->{'prefs'}->{'asize'} = $prefs->get('asize') || '800';
 	$params->{'prefs'}->{'auth'} = $prefs->get('auth') || 'token';
 
