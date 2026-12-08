@@ -121,12 +121,12 @@ PLUGIN_SQUEEZESONIC_PREFS_MERGE_LIBRARIES
 	FR	Fusionner les bibliothèques
 
 PLUGIN_SQUEEZESONIC_STAR
-	EN	Add to Subsonic favorites
-	FR	Ajouter aux favoris Subsonic
+	EN	Add track to Subsonic favorites
+	FR	Ajouter le morceau aux favoris Subsonic
 
 PLUGIN_SQUEEZESONIC_UNSTAR
-	EN	Remove from Subsonic favorites
-	FR	Retirer des favoris Subsonic
+	EN	Remove track from Subsonic favorites
+	FR	Retirer le morceau des favoris Subsonic
 
 PLUGIN_SQUEEZESONIC_FAILED
 	EN	Subsonic could not do this

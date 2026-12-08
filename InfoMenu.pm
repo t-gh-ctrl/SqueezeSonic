@@ -229,7 +229,7 @@ sub _starItem {
 	# no image here: LMS would then put a placeholder icon in front of every other line
 	my $item = {
 		type => 'link',
-		name => cstring($client, 'PLUGIN_SQUEEZESONIC_' . uc($action)),
+		name => cstring($client, 'PLUGIN_SQUEEZESONIC_' . uc($action) . ($starParam =~ /^albumId=/ ? '_ALBUM' : '')),
 	};
 
 	$item->{url} = sub {
