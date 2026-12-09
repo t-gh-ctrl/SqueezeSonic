@@ -83,8 +83,8 @@ sub handler {
 	$params->{'prefs'}->{'transcodeBitrate'} = $prefs->get('transcodeBitrate') || 'raw';
 	$params->{'prefs'}->{'transcodeFormat'} = $prefs->get('transcodeFormat') || 'raw';
 	$params->{'prefs'}->{'mergeLibraries'} = $prefs->get('mergeLibraries') // 1;
-	$params->{'prefs'}->{'albumsByArtist'} = $prefs->get('albumsByArtist');
-	$params->{'prefs'}->{'albumsByName'} = $prefs->get('albumsByName');
+	$params->{'prefs'}->{'albumsByArtist'} = $prefs->get('albumsByArtist') // 1;
+	$params->{'prefs'}->{'albumsByName'} = $prefs->get('albumsByName') // 1;
 	$params->{'prefs'}->{'asize'} = $prefs->get('asize') || '800';
 	$params->{'prefs'}->{'auth'} = $prefs->get('auth') || 'token';
 
