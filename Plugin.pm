@@ -82,14 +82,14 @@ sub handleFeed {
 						passthrough => [{
 							search => lc($params->{search}),
 						}]
-				}, ($prefs->get('albumsByArtist') ? {
+				}, ($prefs->get('albumsByArtist') // 1 ? {
 						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_ALBUMS_BY_ARTIST'),
 						url  => \&allAlbumsList,
 						image => 'html/images/albums.png',
 						passthrough => [{
 							mode => 'alphabeticalByArtist',
 						}]
-				} : ()), ($prefs->get('albumsByName') ? {
+				} : ()), ($prefs->get('albumsByName') // 1 ? {
 						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_ALBUMS_BY_NAME'),
 						url  => \&allAlbumsList,
 						image => 'html/images/albums.png',
