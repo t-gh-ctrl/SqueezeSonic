@@ -912,6 +912,8 @@ sub artistAlbums {
 
 sub _getImage {
 	my ($imageId)= @_;
+	# some servers have no cover art for an item
+	return undef unless defined $imageId && length $imageId;
 	my $auth = Plugins::SqueezeSonic::API::coverAuth();
 
 	my $art = $prefs->get('suburl') . "/rest/getCoverArt?id=" . uri_escape_utf8($imageId) . "&size=" . $prefs->get('asize') . "&$auth";
