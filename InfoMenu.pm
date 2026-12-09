@@ -184,16 +184,20 @@ sub _songPage {
 	my $id = $params->{id};
 
 	_fetch($client, $cb, 'song', $id, sub {
-		my $song = Plugins::SqueezeSonic::Plugin::_cacheTrack(shift);
-		_remember('song', $id, $song->{starred});
+		my $fetched = shift;
 
-		_page($client, $cb, $params, $song, Plugins::SqueezeSonic::Plugin::_formatTrack($song), $song->{play}, [
-			_link('ARTIST', $song->{artist}, 'artist', $song->{artistId}),
-			_link('ALBUM', $song->{album}, 'album', $song->{albumId}),
-			_text('YEAR', $song->{year}),
-			_text('TRACK_NUMBER', $song->{track}),
-			_text('LENGTH', _duration($song->{duration})),
-		], "id=" . uri_escape_utf8($id));
+		Plugins::SqueezeSonic::Plugin::_withAlbumCover($fetched, sub {
+			my $song = Plugins::SqueezeSonic::Plugin::_cacheTrack($fetched);
+			_remember('song', $id, $song->{starred});
+
+			_page($client, $cb, $params, $song, Plugins::SqueezeSonic::Plugin::_formatTrack($song), $song->{play}, [
+				_link('ARTIST', $song->{artist}, 'artist', $song->{artistId}),
+				_link('ALBUM', $song->{album}, 'album', $song->{albumId}),
+				_text('YEAR', $song->{year}),
+				_text('TRACK_NUMBER', $song->{track}),
+				_text('LENGTH', _duration($song->{duration})),
+			], "id=" . uri_escape_utf8($id));
+		});
 	});
 }
 
