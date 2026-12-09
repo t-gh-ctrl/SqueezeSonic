@@ -172,9 +172,9 @@ The plugin sends a "now playing" report when a song starts, and a play (with the
 - `master`: same as original.
 - `fix-playback`: fix bitrate limit, playback errors. Includes changes of branch `fix-saved-tracks`.
   - `fix-saved-tracks`: saved favorites and playlists keep the track details after cache expiry.
-- `fix-api`: fix error caching, special characters, cache keys, unencoded item IDs.
+- `fix-api`: fix error caching, special characters, cache keys, unencoded item IDs in menu requests (the IDs of songs are in `fix-saved-tracks`, those of cover art in `fix-covers`).
 - `fix-menus`: fix global search, track menu, Radio, Refresh, playlist names.
-- `fix-covers`: fix changing cover art addresses, requests for items without cover art.
+- `fix-covers`: fix changing cover art addresses, requests for items without cover art, the timeout for albums without art but with disc tags, songs without a cover of their own.
 - `scrobbling`: optional playback reporting to the server.
 - `api-key`: login with an API key.
 - `track-numbers`: optional track numbers.
@@ -182,6 +182,6 @@ The plugin sends a "now playing" report when a song starts, and a play (with the
 - `library-browsing`: optional browsing per library. Includes changes of branch `albums-menu`;
   - `albums-menu`: optional Albums (by Artist) and Albums (by Name) menus.
 - `favorites-menu`: 'Subsonic favorites' menu. Includes changes of branch `library-browsing`.
-- `info-menu`: "M" page, Subsonic favorites. Includes changes of branch `album-favorites`;
+- `info-menu`: "M" page, with star/unstar as Subsonic favorites. Includes changes of branch `album-favorites`;
   - `album-favorites`: albums as Lyrion favorites, 'heart' icon on album page.
 - `pr-12-flac-format`: https://github.com/foobarjo/SqueezeSonic/pull/12
