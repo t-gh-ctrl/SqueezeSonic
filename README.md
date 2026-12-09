@@ -21,7 +21,7 @@ I've done a bunch of manual testing, and then tasked Claude to do a stress test 
 
 - 'Albums (by Artist)' and 'Albums (by Name)' menus
   - Both menus list all albums and appear just below Search.
-  - They are opt-in, enable the ones you want in the plugin settings.
+  - They are enabled by default (opt-out), disable the ones you don't want in the plugin settings.
 - 'Subsonic favorites' menu
   - It appears just below Artists (in each library's menu when libraries are browsed separately), and has three entries: Artists, Albums and Tracks, listing what you starred on the server.
   - Albums and tracks come in the server's order (the last one starred first), artists in alphabetical order.
