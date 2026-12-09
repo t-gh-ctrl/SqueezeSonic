@@ -79,10 +79,10 @@ I've done a bunch of manual testing, and then tasked Claude to do a stress test 
   - Navidrome, LMS and gonic IDs are made of letters, digits and hyphens, so this was not an issue with them, but other servers may use such characters.
 - Items without cover art were requested with an empty ID, and the server answered with an error instead of a picture. They now show Lyrion's 'unknown album' icon.
 - Albums without art but with disc tags (disc number or subtitle) left blank thumbnails and a Lyrion timeout.
-  - Navidrome gives their songs a disc cover ID and answers it with its own placeholder image, as WebP, which Lyrion's image proxy never finishes processing.
-  - Disc covers are no longer requested: a song uses the album's cover, or the 'unknown album' icon if there is none.
+  - For such albums Navidrome gives each song a "disc cover" ID, even though there is no picture behind it. If that ID is requested, Navidrome answers with its own placeholder image, in WebP format, which Lyrion's image proxy never manages to process: the request times out and the thumbnail stays blank.
+  - The plugin no longer asks the server for pictures through a song's disc cover ID. It uses the album's cover instead, or Lyrion's 'unknown album' icon if the album has none.
+  - A song seen outside its album page (search, playlist, queue after a restart) also gets the 'unknown album' icon when its only picture is a disc cover, because the plugin does not know the album's cover there.
 - Songs without a cover of their own use the cover of their album.
-- With "Merge libraries" unchecked: the menu generation failed when the server returned no libraries.
 
 ### Upstream PRs included
 
@@ -173,7 +173,7 @@ The plugin sends a "now playing" report when a song starts, and a play (with the
 - `api-key`: login with an API key.
 - `track-numbers`: optional track numbers.
 - `album-year`: optional year after album names. Includes changes of branch `track-numbers`.
-- `library-browsing`: optional browsing per library (also the fix for no libraries returned). Includes changes of branch `albums-menu`;
+- `library-browsing`: optional browsing per library. Includes changes of branch `albums-menu`;
   - `albums-menu`: optional Albums (by Artist) and Albums (by Name) menus.
 - `info-menu`: "M" page, Subsonic favorites. Includes changes of branch `album-favorites`;
   - `album-favorites`: albums as Lyrion favorites, 'heart' icon on album page.
