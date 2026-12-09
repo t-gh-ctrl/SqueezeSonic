@@ -72,6 +72,7 @@ sub handler {
 		}
 		# an unchecked box is not submitted
 		$prefs->set('showTrackNumber', $params->{'showTrackNumber'} ? 1 : 0);
+		$prefs->set('showAlbumYear', $params->{'showAlbumYear'} ? 1 : 0);
 		# unchecked boxes are not submitted
 		$prefs->set('mergeLibraries', $params->{'mergeLibraries'} ? 1 : 0);
 		$prefs->set('albumsByArtist', $params->{'albumsByArtist'} ? 1 : 0);
@@ -94,6 +95,7 @@ sub handler {
 	$params->{'prefs'}->{'albumsByArtist'} = $prefs->get('albumsByArtist');
 	$params->{'prefs'}->{'albumsByName'} = $prefs->get('albumsByName');
 	$params->{'prefs'}->{'showTrackNumber'} = $prefs->get('showTrackNumber');
+	$params->{'prefs'}->{'showAlbumYear'} = $prefs->get('showAlbumYear');
 	$params->{'prefs'}->{'reportPlays'} = $prefs->get('reportPlays');
 	$params->{'prefs'}->{'serverLastfm'} = $prefs->get('serverLastfm');
 	$params->{'prefs'}->{'asize'} = $prefs->get('asize') || '800';

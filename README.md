@@ -31,6 +31,7 @@ I've done a bunch of manual testing, and then tasked Claude to do a stress test 
   - The page shows details such as the artist, album, year, duration and track number (or number of tracks).
   - From there an item can also be played, added to the queue or saved to favorites.
 - A new option shows the track number to the left of each track name.
+- A new option shows the year after each album name in the menus (album lists, and the second line of tracks). The queue and Now Playing are left alone, because the album name there is what Lyrion sends to Last.fm.
 - Playback reporting (opt-in)
   - With "Report playback to the server" checked, Navidrome shows what is playing and counts a play after half the song or four minutes.
   - A second option stops Lyrion from also sending Subsonic tracks to Last.fm, for when the subsonic server already does that, to avoid duplicates.
@@ -166,6 +167,7 @@ The plugin sends a "now playing" report when a song starts, and a play (with the
 - `scrobbling`: optional playback reporting to the server.
 - `api-key`: login with an API key.
 - `track-numbers`: optional track numbers.
+- `album-year`: optional year after album names. Includes changes of branch `track-numbers`.
 - `library-browsing`: optional browsing per library (also the fix for no libraries returned). Includes changes of branch `albums-menu`;
   - `albums-menu`: optional Albums (by Artist) and Albums (by Name) menus.
 - `info-menu`: "M" page, Subsonic favorites. Includes changes of branch `album-favorites`;
