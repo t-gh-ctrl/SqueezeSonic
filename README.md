@@ -169,6 +169,7 @@ The plugin sends a "now playing" report when a song starts, and a play (with the
 ## Branches
 
 - `main`: all the changes in one place (Install from here).
+  - It also holds a little code that joins branches, which is in none of them. For instance, a song with a disc cover needs its album looked up (`fix-covers`) wherever a single song is shown (`fix-saved-tracks`, `info-menu`). So take `fix-covers` together with those two.
 - `master`: same as original.
 - `fix-playback`: fix bitrate limit, playback errors. Includes changes of branch `fix-saved-tracks`.
   - `fix-saved-tracks`: saved favorites and playlists keep the track details after cache expiry.
