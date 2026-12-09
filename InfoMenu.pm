@@ -26,7 +26,7 @@ sub favoriteItem {
 	my ($client, $key) = @_;
 	my ($id) = $key =~ m{^(.*)-};
 
-	my $track = Plugins::SqueezeSonic::API::cacheGet("getSong$key");
+	my $track = Plugins::SqueezeSonic::API::cacheGet("getSong2$key");
 	return _favoriteEntry($client, 'song', $id, $track && $track->{starred});
 }
 

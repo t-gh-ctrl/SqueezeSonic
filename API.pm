@@ -109,10 +109,12 @@ sub cacheClear {
 }
 
 # track from the cache only, undef if it has to be fetched
+# Songs are kept under "getSong2": a song kept by 0.8.11 or 0.8.12 may hold the 'unknown album' icon for
+# a cover that exists (see _trackCover), and it would stay until it expires.
 sub cachedSong {
 	my ($class, $key) = @_;
 
-	my $track = cacheGet("getSong" . $key);
+	my $track = cacheGet("getSong2" . $key);
 	return ref $track eq 'HASH' && $track->{id} ? $track : undef;
 }
 
@@ -132,7 +134,7 @@ sub getSong {
 
 		Plugins::SqueezeSonic::Plugin::_withAlbumCover($song, sub {
 			$song->{image} = Plugins::SqueezeSonic::Plugin::_getImage(Plugins::SqueezeSonic::Plugin::_trackCover($song));
-			cacheSet("getSong" . $key, $song, $prefs->get('tmusic'));
+			cacheSet("getSong2" . $key, $song, $prefs->get('tmusic'));
 			$cb->($song);
 		});
 	}, "getSong?id=" . uri_escape_utf8($id));

@@ -838,7 +838,7 @@ sub _cacheTrack {
 	} else {
 		$track->{play}='sonic://' . $tid;
 	}
-	Plugins::SqueezeSonic::API->cacheSet("getSong" . $tid,$track,$prefs->get('tmusic'));
+	Plugins::SqueezeSonic::API->cacheSet("getSong2" . $tid,$track,$prefs->get('tmusic'));
 	return $track;
 }
 
