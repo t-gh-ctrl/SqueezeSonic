@@ -22,6 +22,10 @@ I've done a bunch of manual testing, and then tasked Claude to do a stress test 
 - 'Albums (by Artist)' and 'Albums (by Name)' menus
   - Both menus list all albums and appear just below Search.
   - They are opt-in, enable the ones you want in the plugin settings.
+- 'Subsonic favorites' menu
+  - It appears just below Artists (in each library's menu when libraries are browsed separately), and has three entries: Artists, Albums and Tracks, listing what you starred on the server.
+  - Albums and tracks come in the server's order (the last one starred first), artists in alphabetical order.
+  - It is checked by default, uncheck "Show Subsonic favorites" in the plugin settings to hide it.
 - Browse libraries separately
   - A new "Merge libraries" option is checked by default, which keeps the original behaviour.
   - When unchecked, the menu shows one entry for each library so that their albums are no longer mixed together.
@@ -177,6 +181,7 @@ The plugin sends a "now playing" report when a song starts, and a play (with the
 - `album-year`: optional year after album names. Includes changes of branch `track-numbers`.
 - `library-browsing`: optional browsing per library. Includes changes of branch `albums-menu`;
   - `albums-menu`: optional Albums (by Artist) and Albums (by Name) menus.
+- `favorites-menu`: 'Subsonic favorites' menu. Includes changes of branch `library-browsing`.
 - `info-menu`: "M" page, Subsonic favorites. Includes changes of branch `album-favorites`;
   - `album-favorites`: albums as Lyrion favorites, 'heart' icon on album page.
 - `pr-12-flac-format`: https://github.com/foobarjo/SqueezeSonic/pull/12

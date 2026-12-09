@@ -136,6 +136,22 @@ PLUGIN_SQUEEZESONIC_FAILED
 	EN	Subsonic could not do this
 	FR	Subsonic n'a pas pu le faire
 
+PLUGIN_SQUEEZESONIC_FAVORITES
+	EN	Subsonic favorites
+	FR	Favoris Subsonic
+
+PLUGIN_SQUEEZESONIC_FAVORITE_TRACKS
+	EN	Tracks
+	FR	Pistes
+
+PLUGIN_SQUEEZESONIC_NO_FAVORITES
+	EN	No favorites
+	FR	Aucun favori
+
+PLUGIN_SQUEEZESONIC_PREFS_FAVORITES
+	EN	Show Subsonic favorites
+	FR	Afficher les favoris Subsonic
+
 PLUGIN_SQUEEZESONIC_TRACKS
 	EN	Number of tracks
 	FR	Nombre de pistes
