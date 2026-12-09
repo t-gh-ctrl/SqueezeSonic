@@ -85,9 +85,9 @@ I've done a bunch of manual testing, and then tasked Claude to do a stress test 
   - Navidrome, LMS and gonic IDs are made of letters, digits and hyphens, so this was not an issue with them, but other servers may use such characters.
 - Items without cover art were requested with an empty ID, and the server answered with an error instead of a picture. They now show Lyrion's 'unknown album' icon.
 - Albums without art but with disc tags (disc number or subtitle) left blank thumbnails and a Lyrion timeout.
-  - For such albums Navidrome gives each song a "disc cover" ID, even though there is no picture behind it. If that ID is requested, Navidrome answers with its own placeholder image, in WebP format, which Lyrion's image proxy never manages to process: the request times out and the thumbnail stays blank.
+  - For such albums Navidrome gives each song a "disc cover" ID. If the album has art, the server answers it with the album's picture. If it has none, the server answers with its own placeholder image, in WebP format, which Lyrion's image proxy never manages to process: the request times out and the thumbnail stays blank.
   - The plugin no longer asks the server for pictures through a song's disc cover ID. It uses the album's cover instead, or Lyrion's 'unknown album' icon if the album has none.
-  - A song seen outside its album page (search, playlist, queue after a restart) also gets the 'unknown album' icon when its only picture is a disc cover, because the plugin does not know the album's cover there.
+  - On an album page the album's cover is known. Anywhere else (search, playlists, favorites, Radio, the 'M' page, the queue after a restart) the plugin first looks up the albums of the songs, once for each album, to know whether they have art. If that lookup fails, the song shows the 'unknown album' icon, so a cover that the server cannot supply is never requested.
 - Songs without a cover of their own use the cover of their album.
 
 ### Upstream PRs included
