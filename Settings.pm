@@ -70,6 +70,7 @@ sub handler {
 		}
 		# unchecked boxes are not submitted
 		$prefs->set('mergeLibraries', $params->{'mergeLibraries'} ? 1 : 0);
+		$prefs->set('showFavorites', $params->{'showFavorites'} ? 1 : 0);
 		$prefs->set('albumsByArtist', $params->{'albumsByArtist'} ? 1 : 0);
 		$prefs->set('albumsByName', $params->{'albumsByName'} ? 1 : 0);
 	}
@@ -83,6 +84,7 @@ sub handler {
 	$params->{'prefs'}->{'transcodeBitrate'} = $prefs->get('transcodeBitrate') || 'raw';
 	$params->{'prefs'}->{'transcodeFormat'} = $prefs->get('transcodeFormat') || 'raw';
 	$params->{'prefs'}->{'mergeLibraries'} = $prefs->get('mergeLibraries') // 1;
+	$params->{'prefs'}->{'showFavorites'} = $prefs->get('showFavorites') // 1;
 	$params->{'prefs'}->{'albumsByArtist'} = $prefs->get('albumsByArtist');
 	$params->{'prefs'}->{'albumsByName'} = $prefs->get('albumsByName');
 	$params->{'prefs'}->{'asize'} = $prefs->get('asize') || '800';

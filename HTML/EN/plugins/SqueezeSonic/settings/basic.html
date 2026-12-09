@@ -42,5 +42,6 @@
 		[% WRAPPER settingGroup title="PLUGIN_SQUEEZESONIC_ALBUMS_BY_ARTIST" desc="Show this menu" %]<input type="checkbox" name="albumsByArtist" id="albumsByArtist" value="1" [% prefs.albumsByArtist ? "checked" : "" %] />[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SQUEEZESONIC_ALBUMS_BY_NAME" desc="Show this menu" %]<input type="checkbox" name="albumsByName" id="albumsByName" value="1" [% prefs.albumsByName ? "checked" : "" %] />[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SQUEEZESONIC_PREFS_MERGE_LIBRARIES" desc="Show all libraries together. Uncheck to browse each library separately" %]<input type="checkbox" name="mergeLibraries" id="mergeLibraries" value="1" [% prefs.mergeLibraries ? "checked" : "" %] />[% END %]
+		[% WRAPPER settingGroup title="PLUGIN_SQUEEZESONIC_PREFS_FAVORITES" desc="Adds a Subsonic favorites entry (starred artists, albums and tracks) below Artists" %]<input type="checkbox" name="showFavorites" id="showFavorites" value="1" [% prefs.showFavorites ? "checked" : "" %] />[% END %]
 	[% END %]
 [% PROCESS settings/footer.html %]

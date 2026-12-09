@@ -193,7 +193,86 @@ sub _browseItems {
 						url  => \&artistsList,
 						image => 'html/images/artists.png',
 						passthrough => [{ folder => $folder }],
-				});
+				}, ($prefs->get('showFavorites') // 1 ? {
+						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_FAVORITES'),
+						url   => \&favoritesMenu,
+						image => 'html/images/favorites.png',
+						passthrough => [{ folder => $folder }],
+				} : ()));
+}
+
+# What the server has starred (Subsonic favorites): artists, albums and tracks.
+# These lists are never cached, they change whenever something is starred.
+sub favoritesMenu {
+	my ($client, $cb, $params, $args) = @_;
+
+	my $folder = $args->{folder};
+	$cb->({ items => [{
+		name  => cstring($client, 'ARTISTS'),
+		url   => \&favoriteArtists,
+		image => 'html/images/artists.png',
+		passthrough => [{ folder => $folder }],
+	},{
+		name  => cstring($client, 'ALBUMS'),
+		url   => \&favoriteAlbums,
+		image => 'html/images/albums.png',
+		passthrough => [{ folder => $folder }],
+	},{
+		name  => cstring($client, 'PLUGIN_SQUEEZESONIC_FAVORITE_TRACKS'),
+		url   => \&favoriteTracks,
+		image => 'html/images/playlists.png',
+		passthrough => [{ folder => $folder }],
+	}] });
+}
+
+sub _starred {
+	my ($client, $cb, $folder, $key, $format, $sort) = @_;
+
+	my $query = 'getStarred2?' . (defined $folder ? 'musicFolderId=' . uri_escape_utf8($folder) : '');
+
+	Plugins::SqueezeSonic::API->submitQuery(sub {
+		my $response = shift->{'subsonic-response'};
+
+		if (!$response || ($response->{status} || '') ne 'ok') {
+			return $cb->({ items => [{ type => 'text', name => cstring($client, 'PLUGIN_SQUEEZESONIC_SOMETHING_WRONG') }] });
+		}
+
+		my @list = @{ $response->{starred2}->{$key} || [] };
+		@list = sort { lc($a->{name}) cmp lc($b->{name}) } @list if $sort;
+
+		my $items = [ map { $format->($_) } @list ];
+		$items = [{ type => 'text', name => cstring($client, 'PLUGIN_SQUEEZESONIC_NO_FAVORITES') }] if !@$items;
+		$cb->({ items => $items });
+	}, $query);
+}
+
+# in alphabetical order: servers do not agree on the order of artists (albums and tracks come newest first)
+sub favoriteArtists {
+	my ($client, $cb, $params, $args) = @_;
+
+	_starred($client, $cb, $args->{folder}, 'artist', sub {
+		my $artist = shift;
+		$artist->{image} = _getImage($artist->{coverArt});
+		return _formatArtist($artist, $args->{folder});
+	}, 1);
+}
+
+sub favoriteAlbums {
+	my ($client, $cb, $params, $args) = @_;
+
+	_starred($client, $cb, $args->{folder}, 'album', sub {
+		my $album = shift;
+		$album->{image} = _getImage($album->{coverArt});
+		my $item = _formatAlbum($album);
+		$item->{line2} = $album->{artist};
+		return $item;
+	});
+}
+
+sub favoriteTracks {
+	my ($client, $cb, $params, $args) = @_;
+
+	_starred($client, $cb, $args->{folder}, 'song', sub { _formatTrack(_cacheTrack(shift)) });
 }
 
 sub library {
