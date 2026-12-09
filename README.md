@@ -71,6 +71,7 @@ I've done a bunch of manual testing, and then tasked Claude to do a stress test 
   - This menu appeared on every track, including local files and tracks from other services, where it could offer meaningless entries such as `Search ''`.
   - It is now only shown for Subsonic tracks.
 - Radio and Refresh lists did their job but never replied to the menu, which could leave an app waiting.
+  - In the web interface, 'Refresh lists' also opened a page that repeated 'Refresh lists' under a large icon. It now shows 'Lists refreshed'.
 - A playlist with a comment was shown as "Name - " with nothing after the dash, and it now appears as "Name - comment".
 - Cover art addresses changed on every request with token authentication, so the same pictures could be fetched again and again. They now stay the same (idea from [chiangww's fork](https://github.com/chiangww/SqueezeSonic-scrobble)).
 - Safeguard Item IDs in requests
