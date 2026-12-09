@@ -77,7 +77,11 @@ I've done a bunch of manual testing, and then tasked Claude to do a stress test 
 - Safeguard Item IDs in requests
   - Album, artist, song, playlist and cover IDs were put into the request address without being encoded, so an ID containing `&`, `#` or a space broke the request.
   - Navidrome, LMS and gonic IDs are made of letters, digits and hyphens, so this was not an issue with them, but other servers may use such characters.
-- Items without cover art were requested with an empty ID, and the server answered with an error instead of a picture.
+- Items without cover art were requested with an empty ID, and the server answered with an error instead of a picture. They now show Lyrion's 'unknown album' icon.
+- Albums without art but with disc tags (disc number or subtitle) left blank thumbnails and a Lyrion timeout.
+  - Navidrome gives their songs a disc cover ID and answers it with its own placeholder image, as WebP, which Lyrion's image proxy never finishes processing.
+  - Disc covers are no longer requested: a song uses the album's cover, or the 'unknown album' icon if there is none.
+- Songs without a cover of their own use the cover of their album.
 - With "Merge libraries" unchecked: the menu generation failed when the server returned no libraries.
 
 ### Upstream PRs included
