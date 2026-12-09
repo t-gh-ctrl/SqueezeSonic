@@ -66,7 +66,7 @@ sub handleFeed {
 	
 	my $params = $args->{params};
 
-	my $items;
+	my $items = [];
 
 	if ($prefs->get('username') && $prefs->get('password') && $prefs->get('suburl') && $prefs->get('asize')) {
 		Plugins::SqueezeSonic::API->submitQuery(sub {
