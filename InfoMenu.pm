@@ -158,7 +158,7 @@ sub _fetch {
 		return $render->($object) if $object;
 
 		$cb->({ items => [ { type => 'text', name => cstring($client, 'PLUGIN_SQUEEZESONIC_SOMETHING_WRONG') } ] });
-	}, ($type eq 'album' ? 'getAlbum' : 'getSong') . "?id=" . $id);
+	}, ($type eq 'album' ? 'getAlbum' : 'getSong') . "?id=" . uri_escape_utf8($id));
 }
 
 sub _albumPage {
@@ -175,7 +175,7 @@ sub _albumPage {
 			_text('YEAR', $album->{year}),
 			$album->{songCount} ? { type => 'text', name => cstring($client, 'PLUGIN_SQUEEZESONIC_TRACKS') . ': ' . $album->{songCount} } : (),
 			_text('LENGTH', _duration($album->{duration})),
-		], "albumId=" . $id);
+		], "albumId=" . uri_escape_utf8($id));
 	});
 }
 
@@ -193,7 +193,7 @@ sub _songPage {
 			_text('YEAR', $song->{year}),
 			_text('TRACK_NUMBER', $song->{track}),
 			_text('LENGTH', _duration($song->{duration})),
-		], "id=" . $id);
+		], "id=" . uri_escape_utf8($id));
 	});
 }
 

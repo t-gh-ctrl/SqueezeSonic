@@ -77,7 +77,7 @@ sub handleFeed {
 	
 	my $params = $args->{params};
 
-	my $items;
+	my $items = [];
 
 	my $credentials = ($prefs->get('auth') || '') eq 'apikey'
 		? $prefs->get('apikey')
@@ -428,7 +428,7 @@ sub podcast {
 				items => $episodes
 			});
 
-        }, 'getPodcasts',$args->{podcast_id},$prefs->get('tmusic'),"id=" . $args->{podcast_id} . "&includeEpisodes=true");
+        }, 'getPodcasts',$args->{podcast_id},$prefs->get('tmusic'),"id=" . uri_escape_utf8($args->{podcast_id}) . "&includeEpisodes=true");
 }
 
 sub playlistsList {
@@ -475,7 +475,7 @@ sub playlist {
                         $cb->({
                                 items => $tracks
                         });
-        }, 'getPlaylist',$args->{playlist_id},$prefs->get('tmusic'),"id=" . $args->{playlist_id});
+        }, 'getPlaylist',$args->{playlist_id},$prefs->get('tmusic'),"id=" . uri_escape_utf8($args->{playlist_id}));
 }
 
 sub albumList {
@@ -610,7 +610,7 @@ sub album {
 					name  => $album->{'subsonic-response'}->{album}->{name},
 				}],
                         });
-        }, 'getAlbum',$args->{album_id},$prefs->get('tmusic'),"id=" . $args->{album_id});
+        }, 'getAlbum',$args->{album_id},$prefs->get('tmusic'),"id=" . uri_escape_utf8($args->{album_id}));
 }
 
 sub _formatTrack {
@@ -818,7 +818,7 @@ sub artist {
 		$cb->( {
 			items => $items
 		} );
-	}, 'getArtistInfo2', $args->{artistId}, $prefs->get('tmusic'), "id=" . $args->{artistId});
+	}, 'getArtistInfo2', $args->{artistId}, $prefs->get('tmusic'), "id=" . uri_escape_utf8($args->{artistId}));
 }
 
 sub _formatArtist {
@@ -856,7 +856,7 @@ sub startRadioArtist {
 			$client->execute( ["playlist", "playtracks", "listref", $tracks] );
 			$cb->({ items => [{ name => cstring($client, 'PLUGIN_SQUEEZESONIC_STARTRADIO'), type => 'text' }] });
 		});
-        },'getSimilarSongs2',$args->{artistId},$prefs->get('tmusic'),"id=" . $args->{artistId} . "&count=" . $prefs->get('slists'));
+        },'getSimilarSongs2',$args->{artistId},$prefs->get('tmusic'),"id=" . uri_escape_utf8($args->{artistId}) . "&count=" . $prefs->get('slists'));
 }
 
 sub artistBio {
@@ -883,7 +883,7 @@ sub artistBio {
 		$cb->({
                         items => $items
                 });
-	}, 'getArtistInfo2', $args->{artistId}, $prefs->get('tmusic'), "id=" . $args->{artistId});
+	}, 'getArtistInfo2', $args->{artistId}, $prefs->get('tmusic'), "id=" . uri_escape_utf8($args->{artistId}));
 }
 
 sub artistAlbums {
@@ -907,14 +907,14 @@ sub artistAlbums {
 				items => $albums
 			});
 		});
-	},'getArtist',$args->{artistId},$prefs->get('tmusic'),"id=" . $args->{artistId});               
+	},'getArtist',$args->{artistId},$prefs->get('tmusic'),"id=" . uri_escape_utf8($args->{artistId}));               
 }
 
 sub _getImage {
 	my ($imageId)= @_;
 	my $auth = Plugins::SqueezeSonic::API::coverAuth();
 
-	my $art = $prefs->get('suburl') . "/rest/getCoverArt?id=" . $imageId . "&size=" . $prefs->get('asize') . "&$auth";
+	my $art = $prefs->get('suburl') . "/rest/getCoverArt?id=" . uri_escape_utf8($imageId) . "&size=" . $prefs->get('asize') . "&$auth";
 	return $art;
 }
 

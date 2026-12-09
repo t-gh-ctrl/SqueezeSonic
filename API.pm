@@ -133,7 +133,7 @@ sub getSong {
 			cacheSet("getSong" . $key, $song, $prefs->get('tmusic'));
 		}
 		$cb->($song || {});
-	}, "getSong?id=" . $id);
+	}, "getSong?id=" . uri_escape_utf8($id));
 }
 
 sub get {
