@@ -1,12 +1,15 @@
 # SqueezeSonic
 
-Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. Navidrome.
+[Lyrion](https://lyrion.org/) (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. [Navidrome](https://www.navidrome.org/), [Lightweight Music Server - LMS](https://github.com/epoupon/lms), [gonic](https://github.com/sentriz/gonic), ...
 
 **Temporary fork** of [foobarjo/SqueezeSonic](https://github.com/foobarjo/SqueezeSonic), until foobarjo imports whatever they see fit. (Thanks foobarjo for the original plugin!).
 
+Use of AI: the vast majority of changes here was done steering Claude (not letting it do whatever it saw fit!). I reviewed a large part of the changes, but not all, after witnessing that Claude wrote better code than I could (I'm not a perl expert) and becoming confident the changes would be OK.
+I've done a bunch of manual testing, and then tasked Claude to do a stress test with concurrent users, players, and testing lots of edge cases - with Navidrome. The functionality was also checked with Lightweight Music Server and gonic.
+
 ## Installation
 
-1. Remove any manually installed SqueezeSonic.
+1. Remove any manually installed SqueezeSonic. No need to do anything if SqueezeSonic was installed from Lyrion's plugin page (the plugin should upgrade to the new version automatically after completing the step below).
 2. Lyrion: Settings > Plugins > Additional Repositories. Add:
    `https://raw.githubusercontent.com/t-gh-ctrl/SqueezeSonic/main/repo.xml`
 3. Enable SqueezeSonic, apply, restart.
@@ -31,7 +34,7 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 - Playback reporting (opt-in)
   - With "Report playback to the server" checked, Navidrome shows what is playing and counts a play after half the song or four minutes.
   - A second option stops Lyrion from also sending Subsonic tracks to Last.fm, for when the subsonic server already does that, to avoid duplicates.
-- API key login, with no username or password, for servers that support it (OpenSubsonic), such as recent Navidrome versions.
+- API key login, with no username or password, for servers that support it (OpenSubsonic), such as recent Navidrome versions and LMS (which accepts nothing else).
 
 ### Fixes
 
@@ -69,6 +72,11 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 - Radio and Refresh lists did their job but never replied to the menu, which could leave an app waiting.
 - A playlist with a comment was shown as "Name - " with nothing after the dash, and it now appears as "Name - comment".
 - Cover art addresses changed on every request with token authentication, so the same pictures could be fetched again and again. They now stay the same (idea from [chiangww's fork](https://github.com/chiangww/SqueezeSonic-scrobble)).
+- Safeguard Item IDs in requests
+  - Album, artist, song, playlist and cover IDs were put into the request address without being encoded, so an ID containing `&`, `#` or a space broke the request.
+  - Navidrome, LMS and gonic IDs are made of letters, digits and hyphens, so this was not an issue with them, but other servers may use such characters.
+- Items without cover art were requested with an empty ID, and the server answered with an error instead of a picture.
+- With "Merge libraries" unchecked: the menu generation failed when the server returned no libraries.
 
 ### Upstream PRs included
 
@@ -94,19 +102,71 @@ Lyrion (Logitech Media Server) plugin for Subsonic API (>1.11.0) servers, e.g. N
 
   </details>
 
+## (thorough) Testing
+
+The plugin was run on Lyrion 9.1.2 with 60 simulated players against Navidrome 0.65 (~4,000 tracks), gonic 0.23.0 and LMS 3.83.1 (400 tracks each). Only Navidrome was stress tested; gonic and LMS got the functional checks listed under "Other servers".
+
+### Stress tests (Navidrome and Lyrion)
+
+- Browsing
+  - Artists, albums and tracks always match what the server reports.
+  - 60 clients browsing in parallel (about 26,000 requests done - ~430 per second): no errors nor wrong results.
+- Authentication
+  - Token, password, API key, and API key with a stored username and password all browse and play.
+  - A wrong or missing login shows a clear message.
+  - A revoked key lets the current song finish and fails at the next one; a changed password fails until it is updated in the plugin.
+- Multiple clients changing settings at once (12 clients saved the settings page about 2,600 times): the credentials stayed intact.
+- Favorites
+  - 20 players starred and unstarred Navidrome favorites (10,000 times): the labels matched the server afterwards.
+  - Several players adding the same song to Lyrion favorites at once creates duplicates - that is Lyrion's behavior, it's not the plugin's fault.
+- Media deleted or the subsonic server becoming unavailable while playing/browsing:
+  - Files deleted while playing, and albums deleted and restored during rescans: the song is skipped, and there were no errors in the plugin.
+  - Navidrome killed, frozen and restarted: the plugin recovers by itself.
+  - Proper error reporting (ie. no crash) with invalid HTML, JSON, empty, cut off, reset, various error codes, ...
+  - A subsonic server that never answers gives an error after 15 seconds and Lyrion stays responsive.
+- Not tested: long runs (memory growth), and testing with a real Last.fm account.
+
+### Other servers
+
+All passed OK except for those different behaviors:
+
+| Check | gonic | LMS |
+|---|---|---|
+| Browse, search, menus, play an album | OK | OK |
+| 'More' page, star and unstar | OK | OK |
+| Cover art | OK | OK |
+| Authentication | token and password | API key only |
+
+- LMS has no token or password login for Subsonic clients, so we used the API key option.
+- LMS refuses even a correct key for a few seconds after about 5 wrong attempts ("Login throttled").
+- Playlists (listed, opened and played) work on both servers. Podcasts work on gonic (listed and played); LMS has none.
+
+### Playback reporting
+
+The plugin sends a "now playing" report when a song starts, and a play (with the start time) after half of the song or four minutes; songs under 30 seconds are not reported.
+
+| Server | Song of 40 s played to 26 s | Song skipped after 8 s |
+|---|---|---|
+| Navidrome | 1 play (12 players and a synced pair playing the same album: 13 plays per song) | not reported as a play |
+| LMS | 1 play | not counted |
+| gonic | 2 plays | 1 play |
+
+- gonic counts the "now playing" report as a play (checked by calling its `scrobble` call by hand), so every song is counted once more than it should be, including skipped ones.
+- Lyrion: the reports are sent by the plugin from Lyrion, once per player; a player synced to another is ignored, so a group counts as one play (Lyrion's own Last.fm scrobbling was not tested).
+
 ## Branches
 
 - `main`: all the changes in one place (Install from here).
 - `master`: same as original.
 - `fix-playback`: fix bitrate limit, playback errors. Includes changes of branch `fix-saved-tracks`.
   - `fix-saved-tracks`: saved favorites and playlists keep the track details after cache expiry.
-- `fix-api`: fix error caching, special characters, cache keys.
+- `fix-api`: fix error caching, special characters, cache keys, unencoded item IDs.
 - `fix-menus`: fix global search, track menu, Radio, Refresh, playlist names.
-- `fix-covers`: fix changing cover art addresses.
+- `fix-covers`: fix changing cover art addresses, requests for items without cover art.
 - `scrobbling`: optional playback reporting to the server.
 - `api-key`: login with an API key.
 - `track-numbers`: optional track numbers.
-- `library-browsing`: optional browsing per library. Includes changes of branch `albums-menu`;
+- `library-browsing`: optional browsing per library (also the fix for no libraries returned). Includes changes of branch `albums-menu`;
   - `albums-menu`: optional Albums (by Artist) and Albums (by Name) menus.
 - `info-menu`: "M" page, Subsonic favorites. Includes changes of branch `album-favorites`;
   - `album-favorites`: albums as Lyrion favorites, 'heart' icon on album page.
