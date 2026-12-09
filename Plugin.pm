@@ -151,7 +151,7 @@ sub _browseItems {
 							search => lc($params->{search}),
 							folder => $folder,
 						}]
-				}, ($prefs->get('albumsByArtist') ? {
+				}, ($prefs->get('albumsByArtist') // 1 ? {
 						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_ALBUMS_BY_ARTIST'),
 						url  => \&allAlbumsList,
 						image => 'html/images/albums.png',
@@ -159,7 +159,7 @@ sub _browseItems {
 							mode => 'alphabeticalByArtist',
 							folder => $folder,
 						}]
-				} : ()), ($prefs->get('albumsByName') ? {
+				} : ()), ($prefs->get('albumsByName') // 1 ? {
 						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_ALBUMS_BY_NAME'),
 						url  => \&allAlbumsList,
 						image => 'html/images/albums.png',
