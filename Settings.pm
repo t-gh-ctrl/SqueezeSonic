@@ -75,6 +75,7 @@ sub handler {
 		$prefs->set('showAlbumYear', $params->{'showAlbumYear'} ? 1 : 0);
 		# unchecked boxes are not submitted
 		$prefs->set('mergeLibraries', $params->{'mergeLibraries'} ? 1 : 0);
+		$prefs->set('showFavorites', $params->{'showFavorites'} ? 1 : 0);
 		$prefs->set('albumsByArtist', $params->{'albumsByArtist'} ? 1 : 0);
 		$prefs->set('albumsByName', $params->{'albumsByName'} ? 1 : 0);
 		# unchecked boxes are not submitted
@@ -96,6 +97,7 @@ sub handler {
 	$params->{'prefs'}->{'albumsByArtist'} = $prefs->get('albumsByArtist') // 1;
 	$params->{'prefs'}->{'albumsByName'} = $prefs->get('albumsByName') // 1;
 	$params->{'prefs'}->{'mergeLibraries'} = $prefs->get('mergeLibraries') // 1;
+	$params->{'prefs'}->{'showFavorites'} = $prefs->get('showFavorites') // 1;
 	$params->{'prefs'}->{'reportPlays'} = $prefs->get('reportPlays');
 	$params->{'prefs'}->{'serverLastfm'} = $prefs->get('serverLastfm');
 	$params->{'prefs'}->{'asize'} = $prefs->get('asize') || '800';
