@@ -74,6 +74,7 @@ sub handler {
 		$prefs->set('showTrackNumber', $params->{'showTrackNumber'} ? 1 : 0);
 		$prefs->set('showAlbumYear', $params->{'showAlbumYear'} ? 1 : 0);
 		# unchecked boxes are not submitted
+		$prefs->set('mergeLibraries', $params->{'mergeLibraries'} ? 1 : 0);
 		$prefs->set('albumsByArtist', $params->{'albumsByArtist'} ? 1 : 0);
 		$prefs->set('albumsByName', $params->{'albumsByName'} ? 1 : 0);
 	}
@@ -91,6 +92,7 @@ sub handler {
 	$params->{'prefs'}->{'showAlbumYear'} = $prefs->get('showAlbumYear');
 	$params->{'prefs'}->{'albumsByArtist'} = $prefs->get('albumsByArtist') // 1;
 	$params->{'prefs'}->{'albumsByName'} = $prefs->get('albumsByName') // 1;
+	$params->{'prefs'}->{'mergeLibraries'} = $prefs->get('mergeLibraries') // 1;
 	$params->{'prefs'}->{'asize'} = $prefs->get('asize') || '800';
 	$params->{'prefs'}->{'auth'} = $prefs->get('auth') || 'token';
 
