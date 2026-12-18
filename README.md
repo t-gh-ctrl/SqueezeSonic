@@ -25,6 +25,7 @@ I've done a bunch of manual testing, and then tasked Claude to do a stress test 
 - 'Subsonic favorites' menu
   - It appears just below Artists (in each library's menu when libraries are browsed separately), and has three entries: Artists, Albums and Tracks, listing what you starred on the server.
   - Albums and tracks come in the server's order (the last one starred first), artists in alphabetical order.
+  - Servers that keep two lists (Subsonic and Airsonic have folder-based and tag-based favorites) are merged, without duplicates.
   - It is checked by default, uncheck "Show Subsonic favorites" in the plugin settings to hide it.
 - Browse libraries separately
   - A new "Merge libraries" option is checked by default, which keeps the original behaviour.
@@ -90,6 +91,17 @@ I've done a bunch of manual testing, and then tasked Claude to do a stress test 
   - On an album page the album's cover is known. Anywhere else (search, playlists, favorites, Radio, the 'M' page, the queue after a restart) the plugin first looks up the albums of the songs, once for each album, to know whether they have art. If that lookup fails, the song shows the 'unknown album' icon, so a cover that the server cannot supply is never requested.
 - Songs without a cover of their own use the cover of their album.
 
+- Songs played in a format other than the one the server sends
+  - Servers do not always answer in the requested format: no transcoder is installed, there is no profile for the format (ogg), or the transcoder always answers in its own format (Ampache sends mp3). Lyrion picks its decoder from the song's format before the stream is opened, so a mismatch played silence without any error.
+  - The plugin now asks the server for the headers of the stream first. If the format differs, a warning is logged and the song is played as what the server really sends.
+  - The bitrate shown is worked out from the size the server announces, instead of that of the original file (a FLAC transcoded to mp3 showed the FLAC's bitrate). Servers that send no size keep the old value.
+  - A warning is logged when the server does not know a song (it used to stop without a trace).
+- Radio on servers that fail or have no similar songs
+  - Before, the queue was cleared and nothing played; now the queue is left alone and the page says "Radio could not be started" (with the server's message) or "The server has no songs for this radio".
+- Streams no longer ask for ICY metadata
+  - Lyrion adds `Icy-MetaData: 1` to every remote stream request, but the titles come from the API here, so the plugin now sends `Icy-MetaData: 0`.
+  - With Airsonic-Advanced and Subsonic, once a stream had been stopped before its end, the next stream requests hung until Lyrion gave up ("stream failed to open"), and each abandoned request left a thread spinning in the server (Airsonic's CPU reached about 95% after four attempts). Navidrome and gonic ignore the header.
+
 ### Upstream PRs included
 
 - FLAC stream format (https://github.com/foobarjo/SqueezeSonic/pull/12)
@@ -113,6 +125,20 @@ I've done a bunch of manual testing, and then tasked Claude to do a stress test 
   | Song ID is not URL-encoded, and there are leftover debug code and unreachable conditions | Fragile and harder to maintain |
 
   </details>
+
+## Servers used for testing
+
+| Server | Version | Login used in the tests |
+|---|---|---|
+| Navidrome | 0.65.0 | username + password (token); also an API key |
+| Airsonic-Advanced | 11.0.0-SNAPSHOT | username + password (token) |
+| gonic | 0.23.0 | username + password (token) |
+| Subsonic | 6.1.6 | username + password (token) |
+| Ampache | 8.5.0 | username + password (sent as password; no token); also an API key |
+| Supysonic | 0.8.0 | username + password (sent as password; it has no token login) |
+| Nextcloud 35.0.4 + Music app | 3.3.1 | username + "API password" created in the Music app (sent as password; tokens are refused, and the account password is not accepted); the same string also works as an API key |
+
+Lyrion 9.1.x with Squeezelite players. "Token" and "password" are the plugin's authentication settings; "API key" sends only the key, with no username.
 
 ## (thorough) Testing
 
@@ -168,21 +194,31 @@ The plugin sends a "now playing" report when a song starts, and a play (with the
 
 ## Branches
 
-- `main`: all the changes in one place (Install from here).
-  - It also holds a little code that joins branches, which is in none of them. For instance, a song with a disc cover needs its album looked up (`fix-covers`) wherever a single song is shown (`fix-saved-tracks`, `info-menu`). So take `fix-covers` together with those two.
+- `main`: all the changes in one place (install from here).
+  - It also holds a little code that joins branches, which is in none of them. For instance, a song with a disc cover needs its album looked up (`pr/5-fix-covers`) wherever a single song is shown (`pr/1-fix-saved-tracks`, `feat/6-more-page`). So take `pr/5-fix-covers` together with those two.
 - `master`: same as original.
-- `fix-playback`: fix bitrate limit, playback errors. Includes changes of branch `fix-saved-tracks`.
-  - `fix-saved-tracks`: saved favorites and playlists keep the track details after cache expiry.
-- `fix-api`: fix error caching, special characters, cache keys, unencoded item IDs in menu requests (the IDs of songs are in `fix-saved-tracks`, those of cover art in `fix-covers`).
-- `fix-menus`: fix global search, track menu, Radio, Refresh, playlist names.
-- `fix-covers`: fix changing cover art addresses, requests for items without cover art, the timeout for albums without art but with disc tags, songs without a cover of their own.
-- `scrobbling`: optional playback reporting to the server.
-- `api-key`: login with an API key.
-- `track-numbers`: optional track numbers.
-- `album-year`: optional year after album names. Includes changes of branch `track-numbers`.
-- `library-browsing`: optional browsing per library. Includes changes of branch `albums-menu`;
-  - `albums-menu`: optional Albums (by Artist) and Albums (by Name) menus.
-- `favorites-menu`: 'Subsonic favorites' menu. Includes changes of branch `library-browsing`.
-- `info-menu`: "M" page, with star/unstar as Subsonic favorites. Includes changes of branch `album-favorites`;
-  - `album-favorites`: albums as Lyrion favorites, 'heart' icon on album page.
-- `pr-12-flac-format`: https://github.com/foobarjo/SqueezeSonic/pull/12
+- `pr-12-flac-format`: https://github.com/foobarjo/SqueezeSonic/pull/12 (the base of the branches below).
+
+Fixes, as pull requests to upstream (`pr/2` is on `pr/1`, `pr/7` is on `pr/2`; the others are independent):
+
+- `pr/1-fix-saved-tracks`: saved favorites and playlists keep the track details after cache expiry.
+- `pr/2-fix-playback`: fix the bitrate limit and playback errors. Includes `pr/1`.
+- `pr/3-fix-api`: do not cache errors, encode request values, make cache keys unique.
+- `pr/4-fix-menus`: fix global search, track menu, Radio, Refresh, playlist names.
+- `pr/5-fix-covers`: fix changing cover art addresses, requests for items without cover art, the timeout for albums without art but with disc tags, songs without a cover of their own.
+- `pr/6-fix-icy-metadata`: do not ask servers for ICY metadata in streams.
+- `pr/7-fix-format-mismatch`: play what the server sends when it does not send the requested format. Includes `pr/1` and `pr/2`.
+
+Other changes on top of `pr-12-flac-format`, independent of each other:
+
+- `pr/8-favorites-menu`: 'Subsonic favorites' menu.
+- `pr/9-api-key`: login with an API key.
+
+Features, one per branch, to be merged in this order (each branch includes the ones before it, on top of the fixes `pr/1` to `pr/7` and `pr/9`):
+
+1. `feat/1-track-numbers`: optional track numbers.
+2. `feat/2-album-year`: optional year after album names.
+3. `feat/3-albums-menu`: optional Albums (by Artist) and Albums (by Name) menus.
+4. `feat/4-libraries`: optional browsing per library ("Merge libraries" setting).
+5. `feat/5-playback-report`: optional playback reporting to the server, optionally leaving Last.fm to it.
+6. `feat/6-more-page`: albums as Lyrion favorites ('heart' icon on the album page), and the "M" page with star/unstar as Subsonic favorites.

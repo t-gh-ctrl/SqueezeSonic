@@ -1,11 +1,11 @@
 package Plugins::SqueezeSonic::API;
 
 use strict;
+use URI::Escape qw(uri_escape_utf8);
 
 use JSON::XS::VersionOneAndTwo;
 use Digest::MD5 qw(md5_hex);
 use Encode qw(encode_utf8);
-use URI::Escape qw(uri_escape_utf8);
 
 use Slim::Utils::Cache;
 use Slim::Utils::Log;
@@ -35,13 +35,13 @@ sub getAuth {
 
 sub _auth {
 	my ($salt) = @_;
-	my $auth;
 
 	# an API key stands on its own: servers refuse it when a username comes with it
 	if ( $prefs->get('auth') eq "apikey" ) {
 		return "apiKey=" . uri_escape_utf8($prefs->get('apikey')) . "&v=1.11.0&f=json&c=SqueezeSonic";
 	}
 
+	my $auth;
 	my $user = uri_escape_utf8($prefs->get('username'));
 	my $pass = $prefs->get('password');
 	if ( $prefs->get('auth') eq "password" ) {
@@ -109,12 +109,10 @@ sub cacheClear {
 }
 
 # track from the cache only, undef if it has to be fetched
-# Songs are kept under "getSong2": a song kept by 0.8.11 or 0.8.12 may hold the 'unknown album' icon for
-# a cover that exists (see _trackCover), and it would stay until it expires.
 sub cachedSong {
 	my ($class, $key) = @_;
 
-	my $track = cacheGet("getSong2" . $key);
+	my $track = cacheGet("getSong" . $key);
 	return ref $track eq 'HASH' && $track->{id} ? $track : undef;
 }
 
@@ -134,7 +132,7 @@ sub getSong {
 
 		Plugins::SqueezeSonic::Plugin::_withAlbumCover($song, sub {
 			$song->{image} = Plugins::SqueezeSonic::Plugin::_getImage(Plugins::SqueezeSonic::Plugin::_trackCover($song));
-			cacheSet("getSong2" . $key, $song, $prefs->get('tmusic'));
+			cacheSet("getSong" . $key, $song, $prefs->get('tmusic'));
 			$cb->($song);
 		});
 	}, "getSong?id=" . uri_escape_utf8($id));

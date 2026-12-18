@@ -17,9 +17,9 @@ use Slim::Utils::Prefs;
 use Plugins::SqueezeSonic::API;
 use Plugins::SqueezeSonic::HTTP;
 use Plugins::SqueezeSonic::HTTPS;
+use Plugins::SqueezeSonic::Scrobble;
 use Plugins::SqueezeSonic::AlbumHandler;
 use Plugins::SqueezeSonic::InfoMenu;
-use Plugins::SqueezeSonic::Scrobble;
 
 my $prefs = preferences('plugin.squeezesonic');
 
@@ -93,11 +93,11 @@ sub handleFeed {
 						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_PLAYLISTS'),
 						url  => \&playlistsList,
 						image => 'html/images/playlists.png',
-				},{		
+				},{
 						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_PODCASTS'),
 						url  => \&podcastsList,
 						image => 'plugins/SqueezeSonic/html/images/podcasts.png',
-				},{		
+				},{
 						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_REFRESH'),
 						url  => \&cleanup,
 						image => 'plugins/SqueezeSonic/html/images/refresh.png',
@@ -156,6 +156,7 @@ sub handleFeed {
 
 }
 
+# what a library (or all of them, when merged) offers
 sub _browseItems {
 	my ($client, $params, $folder) = @_;
 
@@ -189,23 +190,23 @@ sub _browseItems {
 						url  => \&albumList,
 						image => 'plugins/SqueezeSonic/html/images/random.png',
 						passthrough => [{
-                                		        mode => 'random',
+							mode => 'random',
 							folder => $folder,
-                        			}]
+						}]
 				},{
 						name => cstring($client, 'PLUGIN_SQUEEZESONIC_RECENTLY_ADDED'),
 						url  => \&albumList,
 						image => 'html/images/newmusic.png',
 						passthrough => [{
-                                			        mode => 'newest',
+							mode => 'newest',
 							folder => $folder,
-                        			}]
+						}]
 				},{
 						name  => cstring($client, 'PLUGIN_SQUEEZESONIC_GENRES'),
 						url  => \&genresList,
 						image => 'html/images/genres.png',
 						passthrough => [{ folder => $folder }],
-				},{		
+				},{
 						name => cstring($client, 'PLUGIN_SQUEEZESONIC_INDEX'),
 						url  => \&artistsList,
 						image => 'html/images/artists.png',
@@ -216,82 +217,6 @@ sub _browseItems {
 						image => 'html/images/favorites.png',
 						passthrough => [{ folder => $folder }],
 				} : ()));
-}
-
-# What the server has starred (Subsonic favorites): artists, albums and tracks.
-# These lists are never cached, they change whenever something is starred.
-sub favoritesMenu {
-	my ($client, $cb, $params, $args) = @_;
-
-	my $folder = $args->{folder};
-	$cb->({ items => [{
-		name  => cstring($client, 'ARTISTS'),
-		url   => \&favoriteArtists,
-		image => 'html/images/artists.png',
-		passthrough => [{ folder => $folder }],
-	},{
-		name  => cstring($client, 'ALBUMS'),
-		url   => \&favoriteAlbums,
-		image => 'html/images/albums.png',
-		passthrough => [{ folder => $folder }],
-	},{
-		name  => cstring($client, 'PLUGIN_SQUEEZESONIC_FAVORITE_TRACKS'),
-		url   => \&favoriteTracks,
-		image => 'html/images/playlists.png',
-		passthrough => [{ folder => $folder }],
-	}] });
-}
-
-sub _starred {
-	my ($client, $cb, $folder, $key, $format, $sort) = @_;
-
-	my $query = 'getStarred2?' . (defined $folder ? 'musicFolderId=' . uri_escape_utf8($folder) : '');
-
-	Plugins::SqueezeSonic::API->submitQuery(sub {
-		my $response = shift->{'subsonic-response'};
-
-		if (!$response || ($response->{status} || '') ne 'ok') {
-			return $cb->({ items => [{ type => 'text', name => cstring($client, 'PLUGIN_SQUEEZESONIC_SOMETHING_WRONG') }] });
-		}
-
-		my @list = @{ $response->{starred2}->{$key} || [] };
-		@list = sort { lc($a->{name}) cmp lc($b->{name}) } @list if $sort;
-
-		_withAlbumCovers(\@list, sub {
-			my $items = [ map { $format->($_) } @list ];
-			$items = [{ type => 'text', name => cstring($client, 'PLUGIN_SQUEEZESONIC_NO_FAVORITES') }] if !@$items;
-			$cb->({ items => $items });
-		});
-	}, $query);
-}
-
-# in alphabetical order: servers do not agree on the order of artists (albums and tracks come newest first)
-sub favoriteArtists {
-	my ($client, $cb, $params, $args) = @_;
-
-	_starred($client, $cb, $args->{folder}, 'artist', sub {
-		my $artist = shift;
-		$artist->{image} = _getImage($artist->{coverArt});
-		return _formatArtist($artist, $args->{folder});
-	}, 1);
-}
-
-sub favoriteAlbums {
-	my ($client, $cb, $params, $args) = @_;
-
-	_starred($client, $cb, $args->{folder}, 'album', sub {
-		my $album = shift;
-		$album->{image} = _getImage($album->{coverArt});
-		my $item = _formatAlbum($album);
-		$item->{line2} = $album->{artist};
-		return $item;
-	});
-}
-
-sub favoriteTracks {
-	my ($client, $cb, $params, $args) = @_;
-
-	_starred($client, $cb, $args->{folder}, 'song', sub { _formatTrack(_cacheTrack(shift)) });
 }
 
 sub library {
@@ -592,6 +517,14 @@ sub albumList {
 	}, 'getAlbumList2',$id,$prefs->get('tlists'),$pa);
 }
 
+# " (1998)" after an album name, if the option is checked.
+# Only for what is displayed in the menus: the queue is left alone, because the album name there
+# is what Lyrion sends to Last.fm
+sub _yearSuffix {
+	my ($name, $year) = @_;
+	return $name && $year && $prefs->get('showAlbumYear') ? " ($year)" : '';
+}
+
 sub allAlbumsList {
 	my ($client, $cb, $params, $args) = @_;
 
@@ -641,14 +574,6 @@ sub _libraryFilter {
 		my %ids = map { $_->{id} => 1 } @{ shift() };
 		$done->(sub { $ids{ $_[0] } });
 	});
-}
-
-# " (1998)" after an album name, if the option is checked.
-# Only for what is displayed in the menus: the queue is left alone, because the album name there
-# is what Lyrion sends to Last.fm
-sub _yearSuffix {
-	my ($name, $year) = @_;
-	return $name && $year && $prefs->get('showAlbumYear') ? " ($year)" : '';
 }
 
 sub _formatAlbum {
@@ -783,12 +708,12 @@ sub _formatTrack {
                 	on_select => 'play',
                 	playall   => 1,
         };
-	$formated->{itemActions} = _infoAction('song', $track->{id}) if $track->{type} ne 'podcast';
 	if ($prefs->get('showTrackNumber') && $track->{track}) {
 		# saved favorites keep the name without the number
 		$formated->{favorites_title} = $formated->{name};
 		$formated->{$_} = "$track->{track}. $formated->{$_}" for qw(name line1);
 	}
+	$formated->{itemActions} = _infoAction('song', $track->{id}) if $track->{type} ne 'podcast';
 	return $formated;
 }
 
@@ -838,7 +763,7 @@ sub _cacheTrack {
 	} else {
 		$track->{play}='sonic://' . $tid;
 	}
-	Plugins::SqueezeSonic::API->cacheSet("getSong2" . $tid,$track,$prefs->get('tmusic'));
+	Plugins::SqueezeSonic::API->cacheSet("getSong" . $tid,$track,$prefs->get('tmusic'));
 	return $track;
 }
 
@@ -916,19 +841,33 @@ sub genre {
         });
 }
 
+# Starts a radio from the server's answer. When the server fails, or has no songs, the queue is left alone
+# (playing an empty list would clear it) and the page says why.
+sub _playRadio {
+	my ($client, $cb, $radio, $key) = @_;
+
+	my $answer = $radio->{'subsonic-response'} || {};
+	if (($answer->{status} || '') ne 'ok') {
+		my $message = $answer->{error}->{message} || $radio->{error};
+		return $cb->({ items => [{
+			name => join(' - ', grep { $_ } cstring($client, 'PLUGIN_SQUEEZESONIC_RADIO_FAILED'), $message),
+			type => 'textarea',
+		}] });
+	}
+
+	my @songs = @{ $answer->{$key}->{song} || [] };
+	return $cb->({ items => [{ name => cstring($client, 'PLUGIN_SQUEEZESONIC_RADIO_EMPTY'), type => 'text' }] }) unless @songs;
+
+	my $tracks = [ map { _cacheTrack($_)->{play} } @songs ];
+	$client->execute( ["playlist", "playtracks", "listref", $tracks] );
+	$cb->({ items => [{ name => cstring($client, 'PLUGIN_SQUEEZESONIC_STARTRADIO'), type => 'text' }] });
+}
+
 sub startRadioGenre {
         my ($client, $cb, $params, $args) = @_;
 	
         Plugins::SqueezeSonic::API->get(_afterAlbumCovers(sub { shift->{'subsonic-response'}->{songsByGenre}->{song} }, sub {
-                my $radio = shift;
-                my $tracks =[];
-
-                foreach my $track ( @{$radio->{'subsonic-response'}->{songsByGenre}->{song}} ) {
-			$track = _cacheTrack($track);
-                        push @$tracks, $track->{play};
-                }
-		$client->execute( ["playlist", "playtracks", "listref", $tracks] );
-		$cb->({ items => [{ name => cstring($client, 'PLUGIN_SQUEEZESONIC_STARTRADIO'), type => 'text' }] });
+                _playRadio($client, $cb, shift, 'songsByGenre');
         }),'getSongsByGenre',$args->{genre} . _folderKey($args->{folder}),$prefs->get('tmusic'),"genre=" . uri_escape_utf8($args->{genre}) . "&count=" . $prefs->get('slists') . _folderParam($args->{folder}));
 }
 
@@ -999,22 +938,22 @@ sub startRadioArtist {
 
         my $id = $args->{artistId};
 
-        Plugins::SqueezeSonic::API->get(_afterAlbumCovers(sub { shift->{'subsonic-response'}->{similarSongs2}->{song} }, sub {
+        Plugins::SqueezeSonic::API->get(sub {
                 my $radio = shift;
-                my $tracks =[];
 
-		_libraryFilter($args->{folder}, sub {
-			my $inLibrary = shift;
+                _libraryFilter($args->{folder}, sub {
+                        my $inLibrary = shift;
 
-			foreach my $track ( @{$radio->{'subsonic-response'}->{similarSongs2}->{song}} ) {
-				next unless $inLibrary->($track->{albumId});
-				$track = _cacheTrack($track);
-				push @$tracks, $track->{play};
-			}
-			$client->execute( ["playlist", "playtracks", "listref", $tracks] );
-			$cb->({ items => [{ name => cstring($client, 'PLUGIN_SQUEEZESONIC_STARTRADIO'), type => 'text' }] });
-		});
-        }),'getSimilarSongs2',$args->{artistId},$prefs->get('tmusic'),"id=" . uri_escape_utf8($args->{artistId}) . "&count=" . $prefs->get('slists'));
+                        # a copy: the answer is the cached one
+                        my $similar = $radio->{'subsonic-response'}->{similarSongs2};
+                        $radio = { 'subsonic-response' => { %{ $radio->{'subsonic-response'} },
+                                similarSongs2 => { %$similar, song => [ grep { $inLibrary->($_->{albumId}) } @{ $similar->{song} || [] } ] } } } if $similar;
+
+                        _afterAlbumCovers(sub { shift->{'subsonic-response'}->{similarSongs2}->{song} }, sub {
+                                _playRadio($client, $cb, shift, 'similarSongs2');
+                        })->($radio);
+                });
+        },'getSimilarSongs2',$args->{artistId},$prefs->get('tmusic'),"id=" . uri_escape_utf8($args->{artistId}) . "&count=" . $prefs->get('slists'));
 }
 
 sub artistBio {
@@ -1065,7 +1004,7 @@ sub artistAlbums {
 				items => $albums
 			});
 		});
-	},'getArtist',$args->{artistId},$prefs->get('tmusic'),"id=" . uri_escape_utf8($args->{artistId}));               
+	},'getArtist',$args->{artistId},$prefs->get('tmusic'),"id=" . uri_escape_utf8($args->{artistId}));
 }
 
 sub _getImage {
@@ -1081,6 +1020,157 @@ sub _getImage {
 
 	my $art = $prefs->get('suburl') . "/rest/getCoverArt?id=" . uri_escape_utf8($imageId) . "&size=" . $prefs->get('asize') . "&$auth";
 	return $art;
+}
+
+# What the server has starred (Subsonic favorites): artists, albums and tracks.
+# These lists are never cached, they change whenever something is starred.
+sub favoritesMenu {
+	my ($client, $cb) = @_;
+
+	$cb->({ items => [{
+		name  => cstring($client, 'ARTISTS'),
+		url   => \&favoriteArtists,
+		image => 'html/images/artists.png',
+	},{
+		name  => cstring($client, 'ALBUMS'),
+		url   => \&favoriteAlbums,
+		image => 'html/images/albums.png',
+	},{
+		name  => cstring($client, 'PLUGIN_SQUEEZESONIC_FAVORITE_TRACKS'),
+		url   => \&favoriteTracks,
+		image => 'html/images/playlists.png',
+	}] });
+}
+
+# Subsonic servers keep two kinds of favorites. What its web interface and older apps star are folders,
+# and only getStarred answers for them (with folder ids, which other calls do not understand). What
+# ID3 based apps star is answered by getStarred2. Servers that keep one kind answer both calls alike.
+# So both are asked and merged: songs by id, folders turned into the album or artist they hold.
+sub _starred {
+	my ($client, $cb, $key, $format, $sort) = @_;
+
+	my %answer;
+	my $pending = 2;
+
+	for my $call ('getStarred2', 'getStarred') {
+		Plugins::SqueezeSonic::API->submitQuery(sub {
+			my $response = shift->{'subsonic-response'};
+			$answer{$call} = $response->{$call eq 'getStarred2' ? 'starred2' : 'starred'} || {}
+				if $response && ($response->{status} || '') eq 'ok';
+
+			return if --$pending;
+
+			if (!%answer) {
+				return $cb->({ items => [{ type => 'text', name => cstring($client, 'PLUGIN_SQUEEZESONIC_SOMETHING_WRONG') }] });
+			}
+
+			my @list = @{ $answer{getStarred2}->{$key} || [] };
+			my %seen = map { $_->{id} => 1 } @list;
+
+			# a folder id can be the id of another album or artist (Subsonic numbers them alike), so
+			# a folder is only the same item when the name agrees too. Songs have one id for both.
+			my %same = map { $_->{id} . "\0" . ($_->{name} // $_->{title} // '') => 1 } @list;
+			my @more = grep { $key eq 'song' ? !$seen{$_->{id}} : !$same{$_->{id} . "\0" . ($_->{name} // $_->{title} // '')} }
+				@{ $answer{getStarred}->{$key} || [] };
+
+			_asId3($key, \@more, sub {
+				for my $item (@_) {
+					push @list, $item if !$seen{$item->{id}}++;
+				}
+
+				@list = sort { lc($a->{name} // '') cmp lc($b->{name} // '') } @list if $sort;
+
+				my $items = [ map { $format->($_) } @list ];
+				$items = [{ type => 'text', name => cstring($client, 'PLUGIN_SQUEEZESONIC_NO_FAVORITES') }] if !@$items;
+				$cb->({ items => $items });
+			});
+		}, "$call?");
+	}
+}
+
+# folders from getStarred as the albums and artists the other calls know. Songs are the same in both.
+sub _asId3 {
+	my ($key, $items, $cb) = @_;
+
+	return $cb->(@$items) if $key eq 'song' || !@$items;
+
+	my @found;
+	my $pending = @$items;
+	for my $item (@$items) {
+		_folderToId3($key, $item, sub {
+			push @found, shift;
+			$cb->(grep { $_ } @found) unless --$pending;
+		});
+	}
+}
+
+# the album, or the artist, that a folder holds; nothing when it holds no songs or is not one of them
+sub _folderToId3 {
+	my ($key, $item, $cb) = @_;
+
+	_firstSong($item->{id}, 3, sub {
+		my $song = shift;
+		return $cb->() unless $song;
+
+		if ($key eq 'album') {
+			Plugins::SqueezeSonic::API->submitQuery(sub {
+				$cb->(shift->{'subsonic-response'}->{album});
+			}, 'getAlbum?id=' . uri_escape_utf8($song->{albumId}));
+		}
+		else {
+			# a folder of several artists (a genre, a decade) is not an artist
+			return $cb->() unless $song->{artistId} && lc($song->{artist} // '') eq lc($item->{name} // '');
+
+			Plugins::SqueezeSonic::API->submitQuery(sub {
+				$cb->(shift->{'subsonic-response'}->{artist});
+			}, 'getArtist?id=' . uri_escape_utf8($song->{artistId}));
+		}
+	});
+}
+
+sub _firstSong {
+	my ($id, $depth, $cb) = @_;
+
+	Plugins::SqueezeSonic::API->submitQuery(sub {
+		my $children = shift->{'subsonic-response'}->{directory}->{child} || [];
+
+		my ($song) = grep { !$_->{isDir} && $_->{albumId} } @$children;
+		return $cb->($song) if $song || $depth <= 1;
+
+		my ($dir) = grep { $_->{isDir} } @$children;
+		return $cb->() unless $dir;
+
+		_firstSong($dir->{id}, $depth - 1, $cb);
+	}, 'getMusicDirectory?id=' . uri_escape_utf8($id));
+}
+
+# in alphabetical order: servers do not agree on the order of artists (albums and tracks come newest first)
+sub favoriteArtists {
+	my ($client, $cb) = @_;
+
+	_starred($client, $cb, 'artist', sub {
+		my $artist = shift;
+		$artist->{image} = _getImage($artist->{coverArt}) if $artist->{coverArt};
+		return _formatArtist($artist);
+	}, 1);
+}
+
+sub favoriteAlbums {
+	my ($client, $cb) = @_;
+
+	_starred($client, $cb, 'album', sub {
+		my $album = shift;
+		$album->{image} = _getImage($album->{coverArt}) if $album->{coverArt};
+		my $item = _formatAlbum($album);
+		$item->{line2} = $album->{artist};
+		return $item;
+	});
+}
+
+sub favoriteTracks {
+	my ($client, $cb) = @_;
+
+	_starred($client, $cb, 'song', sub { _formatTrack(_cacheTrack(shift)) });
 }
 
 sub cleanup {

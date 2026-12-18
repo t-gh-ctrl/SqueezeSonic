@@ -92,12 +92,12 @@ sub handler {
 	$params->{'prefs'}->{'tmusic'} = $prefs->get('tmusic') || '3600';
 	$params->{'prefs'}->{'transcodeBitrate'} = $prefs->get('transcodeBitrate') || 'raw';
 	$params->{'prefs'}->{'transcodeFormat'} = $prefs->get('transcodeFormat') || 'raw';
-	$params->{'prefs'}->{'mergeLibraries'} = $prefs->get('mergeLibraries') // 1;
-	$params->{'prefs'}->{'showFavorites'} = $prefs->get('showFavorites') // 1;
-	$params->{'prefs'}->{'albumsByArtist'} = $prefs->get('albumsByArtist') // 1;
-	$params->{'prefs'}->{'albumsByName'} = $prefs->get('albumsByName') // 1;
 	$params->{'prefs'}->{'showTrackNumber'} = $prefs->get('showTrackNumber');
 	$params->{'prefs'}->{'showAlbumYear'} = $prefs->get('showAlbumYear');
+	$params->{'prefs'}->{'albumsByArtist'} = $prefs->get('albumsByArtist') // 1;
+	$params->{'prefs'}->{'albumsByName'} = $prefs->get('albumsByName') // 1;
+	$params->{'prefs'}->{'mergeLibraries'} = $prefs->get('mergeLibraries') // 1;
+	$params->{'prefs'}->{'showFavorites'} = $prefs->get('showFavorites') // 1;
 	$params->{'prefs'}->{'reportPlays'} = $prefs->get('reportPlays');
 	$params->{'prefs'}->{'serverLastfm'} = $prefs->get('serverLastfm');
 	$params->{'prefs'}->{'asize'} = $prefs->get('asize') || '800';
