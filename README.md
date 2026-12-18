@@ -194,31 +194,30 @@ The plugin sends a "now playing" report when a song starts, and a play (with the
 
 ## Branches
 
-- `main`: all the changes in one place (install from here).
-  - It also holds a little code that joins branches, which is in none of them. For instance, a song with a disc cover needs its album looked up (`pr/5-fix-covers`) wherever a single song is shown (`pr/1-fix-saved-tracks`, `feat/6-more-page`). So take `pr/5-fix-covers` together with those two.
+- `main`: all the changes in one place (install from here). Same code as `feat/7-favorites-menu`, plus the missing string and typo of [#10](https://github.com/foobarjo/SqueezeSonic/pull/10).
 - `master`: same as original.
-- `pr-12-flac-format`: https://github.com/foobarjo/SqueezeSonic/pull/12 (the base of the branches below).
+- `pr-12-flac-format` ([#12](https://github.com/foobarjo/SqueezeSonic/pull/12)): the base of the branches below.
 
-Fixes, as pull requests to upstream (`pr/2` is on `pr/1`, `pr/7` is on `pr/2`; the others are independent):
+Fixes, as pull requests to foobarjo/SqueezeSonic (`pr/2` is on `pr/1`, `pr/7` is on `pr/2`; the others are independent):
 
-- `pr/1-fix-saved-tracks`: saved favorites and playlists keep the track details after cache expiry.
-- `pr/2-fix-playback`: fix the bitrate limit and playback errors. Includes `pr/1`.
-- `pr/3-fix-api`: do not cache errors, encode request values, make cache keys unique.
-- `pr/4-fix-menus`: fix global search, track menu, Radio, Refresh, playlist names.
-- `pr/5-fix-covers`: fix changing cover art addresses, requests for items without cover art, the timeout for albums without art but with disc tags, songs without a cover of their own.
-- `pr/6-fix-icy-metadata`: do not ask servers for ICY metadata in streams.
-- `pr/7-fix-format-mismatch`: play what the server sends when it does not send the requested format. Includes `pr/1` and `pr/2`.
+- `pr/1-fix-saved-tracks` ([#13](https://github.com/foobarjo/SqueezeSonic/pull/13)): saved favorites and playlists keep the track details after cache expiry.
+- `pr/2-fix-playback` ([#16](https://github.com/foobarjo/SqueezeSonic/pull/16)): fix the bitrate limit and playback errors. Includes `pr/1`.
+- `pr/3-fix-api` ([#14](https://github.com/foobarjo/SqueezeSonic/pull/14)): do not cache errors, encode request values, make cache keys unique.
+- `pr/4-fix-menus` ([#18](https://github.com/foobarjo/SqueezeSonic/pull/18)): fix global search, track menu, Radio, Refresh, playlist names.
+- `pr/5-fix-covers` ([#19](https://github.com/foobarjo/SqueezeSonic/pull/19)): fix changing cover art addresses, requests for items without cover art, the timeout for albums without art but with disc tags, songs without a cover of their own.
+- `pr/6-fix-icy-metadata` ([#15](https://github.com/foobarjo/SqueezeSonic/pull/15)): do not ask servers for ICY metadata in streams.
+- `pr/7-fix-format-mismatch` ([#17](https://github.com/foobarjo/SqueezeSonic/pull/17)): play what the server sends when it does not send the requested format. Includes `pr/1` and `pr/2`.
 
-Other changes on top of `pr-12-flac-format`, independent of each other:
+Other changes on top of `pr-12-flac-format`:
 
-- `pr/8-favorites-menu`: 'Subsonic favorites' menu.
-- `pr/9-api-key`: login with an API key.
+- `pr/9-api-key` ([#20](https://github.com/foobarjo/SqueezeSonic/pull/20)): login with an API key.
 
 Features, one per branch, to be merged in this order (each branch includes the ones before it, on top of the fixes `pr/1` to `pr/7` and `pr/9`):
 
-1. `feat/1-track-numbers`: optional track numbers.
-2. `feat/2-album-year`: optional year after album names.
-3. `feat/3-albums-menu`: optional Albums (by Artist) and Albums (by Name) menus.
-4. `feat/4-libraries`: optional browsing per library ("Merge libraries" setting).
-5. `feat/5-playback-report`: optional playback reporting to the server, optionally leaving Last.fm to it.
-6. `feat/6-more-page`: albums as Lyrion favorites ('heart' icon on the album page), and the "M" page with star/unstar as Subsonic favorites.
+1. `feat/1-track-numbers` ([#21](https://github.com/foobarjo/SqueezeSonic/pull/21)): optional track numbers.
+2. `feat/2-album-year` ([#22](https://github.com/foobarjo/SqueezeSonic/pull/22)): optional year after album names.
+3. `feat/3-albums-menu` ([#23](https://github.com/foobarjo/SqueezeSonic/pull/23)): optional Albums (by Artist) and Albums (by Name) menus.
+4. `feat/4-libraries` (WIP): optional browsing per library ("Merge libraries" setting).
+5. `feat/5-playback-report` (WIP): optional playback reporting to the server, optionally leaving Last.fm to it.
+6. `feat/6-more-page` (WIP): albums as Lyrion favorites ('heart' icon on the album page), and the "M" page with star/unstar as Subsonic favorites.
+7. `feat/7-favorites-menu` (WIP): 'Subsonic favorites' menu below Artists (in each library's menu), with a setting to hide it.
